@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koi pond prototype</title>
+<meta name="claude:search" content="Interactive prototype of a koi pond for a restaurant QR ordering welcome screen. Koi swim left to right across a white pond; tapping the water sends a ripple and nearby fish dart away with a C-start escape, then glide calmly back. A NortBrand design concept for the dev team, with toggles for reduced motion and the tap radius.">
+<style>
+  :root { --ink:#1A1714; --muted:#6B635B; --line:#E9E2D6; --aburi:#B5502A; --gold:#9A6B2F; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:#fff; color:var(--ink); font:16px/1.5 Jost, system-ui, sans-serif; }
+  .phone { max-width:390px; margin:0 auto; padding:24px 24px 32px; }
+  .pond {
+    position:relative; width:100%; aspect-ratio:342/260; background:#fff;
+    overflow:hidden; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    cursor:pointer; user-select:none;
+  }
+  .pond svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .hint { position:absolute; left:0; bottom:0; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+          color:var(--muted); transition:opacity 400ms ease; pointer-events:none; }
+  .pond.touched .hint { opacity:0; }
+  .ripple { transform-box:fill-box; transform-origin:50% 50%; }
+  .over { margin:28px 0 12px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:500; }
+  h1 { margin:0 0 12px; font:500 40px/1.05 "Shippori Mincho", Georgia, serif; letter-spacing:-.01em; }
+  p { margin:0 0 24px; color:var(--muted); }
+  .btn { display:block; width:100%; border:0; border-radius:4px; padding:14px; background:var(--aburi); color:#fff;
+         font:500 16px Jost, system-ui, sans-serif; transition:transform 160ms ease-out; }
+  .btn:active { transform:scale(.97); }
+  .dev { max-width:390px; margin:8px auto 40px; padding:0 24px; font-size:12px; color:var(--muted); }
+  .dev label { display:inline-flex; gap:6px; align-items:center; margin-right:14px; }
+</style>
+</head>
+<body>
+<main class="phone">
+  <!-- Decorative: aria-hidden, never focusable, never blocks the page's own controls. -->
+  <div class="pond" id="pond" aria-hidden="true">
+    <svg id="stage" viewBox="0 0 342 260" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#3A2A20" stop-opacity=".10"/>
+          <stop offset="1" stop-color="#3A2A20" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Koi drawn top-down, nose pointing +x. Native frame 480 × 200, pivot (300,100). -->
+        <g id="koi-template">
+          <ellipse class="shade" cx="300" cy="112" rx="150" ry="34" fill="url(#shadow)"/>
+          <g class="tail">
+            <path d="M190 100C164 93 150 68 121 54C91 40 59 48 29 29C44 58 64 79 95 92C114 101 131 103 145 108C119 109 99 117 81 133C63 148 49 165 29 175C66 176 98 162 123 146C148 130 169 120 192 119L190 100Z" fill="#FAF6EE" stroke-width="1.2" stroke-linejoin="round" stroke="#D9CFC0"/>
+            <path d="M181 104C157 93 146 74 119 62C91 49 65 54 42 41C62 67 87 81 112 90C139 100 155 109 181 112V104Z" fill="#E8987A"/>
+            <path d="M180 115C146 114 117 124 95 141C76 155 58 165 41 170C77 166 105 148 126 136C146 124 160 123 180 120V115Z" fill="#E8987A"/>
+            <path d="M189 103C168 100 154 87 136 77C145 92 157 103 166 110C147 115 130 124 115 136C142 124 165 120 190 119L189 103Z" fill="#B5502A"/>
+            <path d="M167 106C133 88 90 84 54 53M155 107C123 97 88 95 65 76M163 117C119 125 95 155 60 163M145 119C113 123 94 142 80 151" stroke-width="0.85" stroke-linecap="round" stroke="#B5502A" fill="none"/>
+          </g>
+          <g class="fin-up">
+            <path d="M331 76C326 55 308 32 281 24C278 45 287 64 301 77C310 84 321 86 331 76Z" fill="#E8987A" stroke-width="1.1" stroke-linejoin="round" stroke="#B5502A"/>
+            <path d="M283 27C283 44 290 58 300 67C296 52 291 39 283 27Z" fill="#FAF6EE"/>
+            <path d="M324 75C313 59 298 38 284 28M317 77C304 66 295 52 289 39M328 69C318 49 303 35 293 31" stroke-width="0.8" stroke-linecap="round" stroke="#B5502A" fill="none"/>
+          </g>
+          <g class="fin-dn">
+            <path d="M330 126C328 150 308 171 278 178C282 154 287 139 302 128C312 122 321 122 330 126Z" fill="#E8987A" stroke-width="1.1" stroke-linejoin="round" stroke="#B5502A"/>
+            <path d="M281 174C286 158 295 147 305 139C296 152 290 166 281 174Z" fill="#FAF6EE"/>
+            <path d="M324 132C315 149 300 164 283 175M315 132C301 143 292 158 287 168M326 141C318 155 307 164 296 169" stroke-width="0.8" stroke-linecap="round" stroke="#B5502A" fill="none"/>
+          </g>
+          <g class="front">
+            <path d="M169 102C193 95 211 74 245 64C281 53 321 58 354 67C382 74 406 80 421 94C430 103 428 112 417 120C396 136 366 140 337 138C299 136 279 123 246 119C217 115 194 120 170 117C177 112 178 108 169 102Z" fill="#FAF6EE" stroke-width="1.3" stroke="#D9CFC0"/>
+            <path d="M215 86C228 75 244 68 257 65C267 65 274 70 270 79C267 86 255 86 254 94C254 104 241 112 228 113C221 110 224 101 218 98C212 95 210 91 215 86Z" fill="#D8392B"/>
+            <path d="M286 62C305 61 327 65 344 69C353 76 352 86 344 91C335 97 323 93 318 100C310 111 311 123 298 127C285 124 278 121 274 119C269 109 280 104 278 96C277 90 283 87 288 83C296 77 281 71 286 62Z" fill="#D8392B"/>
+            <path d="M367 74C389 80 407 86 418 96C420 102 417 107 411 108C398 107 399 116 388 121C378 126 364 122 360 115C355 107 365 100 361 92C357 85 359 78 367 74Z" fill="#D8392B"/>
+            <path d="M177 108C210 101 234 82 264 78C293 74 323 82 348 90C359 93 369 97 376 102C355 97 335 93 315 88C291 82 268 82 246 88C221 96 199 110 177 112V108Z" fill="#B5502A"/>
+            <path d="M200 107C222 98 244 88 265 86C281 84 295 86 309 89C283 87 261 89 243 95C224 101 214 106 200 109V107Z" fill="#E8987A"/>
+            <path d="M224 98C242 81 262 74 282 77C294 79 306 84 316 89C283 83 256 87 224 98Z" fill="#FAF6EE" stroke-width="0.9" stroke-linejoin="round" stroke="#D9CFC0"/>
+            <path d="M235 94L246 84M247 90L257 80M260 87L268 79M274 85L279 79M287 85L289 81M299 86V84" stroke-width="0.75" stroke-linecap="round" stroke="#B5502A" fill="none"/>
+            <path d="M355 78C347 84 346 91 349 97M351 111C348 120 354 128 363 132" stroke-linecap="round" stroke="#D9CFC0" fill="none"/>
+            <path d="M394 87C397 84 402 86 404 89C405 92 401 94 397 93L394 87Z" fill="#E8987A"/>
+            <path d="M395 120C397 116 402 115 405 117C406 120 401 123 398 123L395 120Z" fill="#E8987A"/>
+            <ellipse cx="399.5" cy="89.8" rx="3" ry="2.4" fill="#302923"/>
+            <ellipse cx="400" cy="119.3" rx="3" ry="2.4" fill="#302923"/>
+            <path d="M423 101C420 103 420 108 423 110" stroke-width="0.9" stroke-linecap="round" stroke="#B5502A" fill="none"/>
+            <path d="M422 98C432 96 437 98 439 102M423 113C432 116 436 113 439 110" stroke-width="1.1" stroke-linecap="round" stroke="#D9CFC0" fill="none"/>
+          </g>
+        </g>
+      </defs>
+      <g id="ripples"></g>
+      <g id="fish"></g>
+    </svg>
+    <span class="hint">Toque nos peixes</span>
+  </div>
+
+  <div class="over">Sushi King · Mesa 7</div>
+  <h1>Bem-vindos<br>à mesa 7.</h1>
+  <p>Peça por rondas, as vezes que quiser. Tudo feito na hora e trazido à mesa.</p>
+  <button class="btn" type="button">Começar a pedir</button>
+</main>
+<div class="dev">
+  NortBrand concept · design prototype for the dev team. Prototype controls (not in the product):
+  <label><input type="checkbox" id="rm"> simulate reduced motion</label>
+  <label><input type="checkbox" id="dbg"> show tap radius</label>
+</div>
+
+<script>
+/*
+ * Koi pond — QR welcome cover (Sushi King · NortBrand concept)
+ * One rAF loop, no library. Steering sim + per-fish SVG transforms.
+ * In the app this becomes <KoiPond/> ('use client') with the same constants;
+ * see motion-spec §6b.
+ */
+(() => {
+  const W = 342, H = 260;
+  const SCALE = 0.4;               // one size: the largest koi of the old loop
+  const LEN = 440 * SCALE;          // nose-to-tail ≈ 176 px
+  const PIVOT = { x: 300, y: 100 }; // body centre in koi units
+  const NOSE = 139 * SCALE, TAILTIP = -270 * SCALE; // offsets from pivot along heading
+
+  const K = {
+    cruise: [26, 38],        // px/s, calm glide
+    maxFish: 3,
+    turnCalm: 0.8,           // rad/s
+    turnPanic: 9,            // rad/s, near-instant turn after the C-bend
+    cstartMs: 110,           // C-bend hold before the burst
+    burstHit: 300,           // px/s when the tap lands on the fish
+    burstNear: 210,          // px/s when the tap lands near it
+    burstDecay: 1.7,         // 1/s, speed relaxes back to cruise
+    panicSecs: 1.4,
+    fleeRadius: LEN * 0.8,
+    hitRadius: LEN * 0.32,
+    edge: 46,                // soft vertical margin
+  };
+
+  const pond = document.getElementById('pond');
+  const stage = document.getElementById('stage');
+  const fishLayer = document.getElementById('fish');
+  const rippleLayer = document.getElementById('ripples');
+  const tpl = document.getElementById('koi-template');
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const rmToggle = document.getElementById('rm');
+  const dbg = document.getElementById('dbg');
+  const reduced = () => mq.matches || rmToggle.checked;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const NS = 'http://www.w3.org/2000/svg';
+
+  let fish = [];
+  let t = 0, last = 0, raf = 0, running = false, visible = true;
+  let nextSpawn = 0, groupLeft = 0;
+  const GROUPS = [2, 1, 3, 1, 2, 1]; let gi = 0;
+
+  function makeFish(x, y, h) {
+    const g = tpl.cloneNode(true); g.removeAttribute('id');
+    fishLayer.appendChild(g);
+    return {
+      g, tail: g.querySelector('.tail'), front: g.querySelector('.front'),
+      up: g.querySelector('.fin-up'), dn: g.querySelector('.fin-dn'),
+      x, y, h, v: rand(...K.cruise), cruise: rand(...K.cruise),
+      phase: rand(0, 6.28), seed: rand(0, 100), panic: 0, cstart: 0, cside: 1, fleeH: 0,
+    };
+  }
+
+  function spawn() {
+    if (fish.length >= K.maxFish) return;
+    const y = rand(K.edge + 10, H - K.edge - 10);
+    fish.push(makeFish(-LEN * 0.75, y, rand(-0.15, 0.15)));
+  }
+
+  function draw(f) {
+    const deg = f.h * 180 / Math.PI;
+    f.g.setAttribute('transform',
+      `translate(${f.x.toFixed(2)} ${f.y.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${SCALE}) translate(${-PIVOT.x} ${-PIVOT.y})`);
+    // Undulation: tail carries the swing, the front counter-swings a little (S-curve).
+    const speedK = clamp(f.v / K.burstHit, 0, 1);
+    let tailDeg = Math.sin(f.phase) * (11 + 16 * speedK);
+    if (f.cstart > 0) tailDeg = 38 * f.cside;           // C-bend
+    const frontDeg = -tailDeg * 0.16;
+    f.tail.setAttribute('transform', `rotate(${tailDeg.toFixed(2)} 190 110)`);
+    f.front.setAttribute('transform', `rotate(${frontDeg.toFixed(2)} 300 100)`);
+    const fin = Math.sin(f.phase * 0.5 + 1) * (8 - 6 * speedK); // fins tuck in at speed
+    f.up.setAttribute('transform', `rotate(${(fin - 10 * speedK).toFixed(2)} 310 80)`);
+    f.dn.setAttribute('transform', `rotate(${(-fin + 10 * speedK).toFixed(2)} 310 124)`);
+  }
+
+  function step(dt) {
+    t += dt;
+    // Spawner: groups of 1–3, staggered, so there is always something in the water.
+    if (t >= nextSpawn) {
+      if (groupLeft === 0 && fish.length <= 1) { groupLeft = GROUPS[gi++ % GROUPS.length]; }
+      if (groupLeft > 0 && fish.length < K.maxFish) { spawn(); groupLeft--; nextSpawn = t + rand(0.9, 1.8); }
+      else nextSpawn = t + 0.5;
+    }
+    for (const f of fish) {
+      // Desired heading: drift right, meander gently, stay in the band, keep apart.
+      let desired = 0.32 * Math.sin(t * 0.37 + f.seed) + 0.18 * Math.sin(t * 0.91 + f.seed * 2);
+      if (f.y < K.edge) desired += (K.edge - f.y) / K.edge * 0.7;
+      if (f.y > H - K.edge) desired -= (f.y - (H - K.edge)) / K.edge * 0.7;
+      for (const o of fish) if (o !== f) {
+        const dx = f.x - o.x, dy = f.y - o.y, d = Math.hypot(dx, dy);
+        if (d < LEN * 0.55 && d > 0.01) desired += (dy >= 0 ? 1 : -1) * (1 - d / (LEN * 0.55)) * 0.6;
+      }
+      if (f.panic > 0) {
+        desired = f.fleeH;
+        if (f.y < K.edge * 0.6) desired = wrap(desired) < 0 ? -desired * 0.3 : desired;
+        if (f.y > H - K.edge * 0.6) desired = wrap(desired) > 0 ? -desired * 0.3 : desired;
+      }
+      if (f.cstart > 0) { f.cstart -= dt; }
+      else {
+        const rate = f.panic > 0 ? K.turnPanic : K.turnCalm;
+        const d = wrap(desired - f.h);
+        f.h += clamp(d * 3, -rate, rate) * dt;
+      }
+      // Speed: burst decays back to a calm glide.
+      if (f.cstart <= 0) f.v = f.cruise + (f.v - f.cruise) * Math.exp(-K.burstDecay * dt);
+      f.panic = Math.max(0, f.panic - dt / K.panicSecs);
+      f.phase += dt * Math.PI * 2 * (0.55 + f.v / 85);
+      if (f.cstart <= 0) { f.x += Math.cos(f.h) * f.v * dt; f.y += Math.sin(f.h) * f.v * dt; }
+      draw(f);
+    }
+    // Leave the pond: right edge normally, any edge after fleeing.
+    fish = fish.filter(f => {
+      const out = f.x > W + LEN * 0.8 || f.x < -LEN * 1.3 || f.y < -LEN * 0.8 || f.y > H + LEN * 0.8;
+      if (out) f.g.remove();
+      return !out;
+    });
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now;
+    step(dt);
+    raf = requestAnimationFrame(loop);
+  }
+  function start() { if (running || reduced() || !visible || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); }
+  function stop() { running = false; cancelAnimationFrame(raf); }
+
+  // Tap → ripple + nearby koi scatter (C-start escape).
+  function toLocal(e) {
+    const p = stage.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(stage.getScreenCTM().inverse());
+  }
+  function ripple(x, y) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 22);
+    c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#D9CFC0'); c.setAttribute('stroke-width', '1.2');
+    c.classList.add('ripple'); rippleLayer.appendChild(c);
+    const a = c.animate(
+      reduced() ? [{ opacity: .8 }, { opacity: 0 }]
+                : [{ transform: 'scale(.15)', opacity: .9 }, { transform: 'scale(2.2)', opacity: 0 }],
+      { duration: reduced() ? 300 : 900, easing: 'cubic-bezier(.23,1,.32,1)' });
+    a.onfinish = () => c.remove();
+    if (dbg.checked) {
+      const r = document.createElementNS(NS, 'circle');
+      r.setAttribute('cx', x); r.setAttribute('cy', y); r.setAttribute('r', K.fleeRadius);
+      r.setAttribute('fill', 'none'); r.setAttribute('stroke', '#B5502A'); r.setAttribute('stroke-dasharray', '3 3');
+      rippleLayer.appendChild(r); setTimeout(() => r.remove(), 500);
+    }
+  }
+  function distToFish(f, x, y) {
+    // closest of nose, centre and tail along the heading line
+    const c = Math.cos(f.h), s = Math.sin(f.h);
+    let best = Infinity;
+    for (const k of [NOSE, 0, TAILTIP * 0.55]) best = Math.min(best, Math.hypot(f.x + c * k - x, f.y + s * k - y));
+    return best;
+  }
+  pond.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    pond.classList.add('touched');
+    const { x, y } = toLocal(e);
+    ripple(x, y);
+    if (reduced()) return;
+    let hitAny = false;
+    for (const f of fish) {
+      const d = distToFish(f, x, y);
+      if (d > K.fleeRadius) continue;
+      const away = Math.atan2(f.y - y, f.x - x);
+      const hit = d < K.hitRadius;
+      hitAny = hitAny || hit;
+      // Bend away from the threat, then burst along "away" with a little randomness.
+      const side = wrap(away - f.h) >= 0 ? 1 : -1;
+      f.cside = -side; f.cstart = K.cstartMs / 1000;
+      // Escape heading: away from the tap, deflected off the top/bottom edges so koi stay in the pond.
+      let fx = Math.cos(away + rand(-0.35, 0.35)), fy = Math.sin(away + rand(-0.35, 0.35));
+      if (f.y < K.edge * 1.6 && fy < 0) fy = -fy * 0.4;
+      if (f.y > H - K.edge * 1.6 && fy > 0) fy = -fy * 0.4;
+      f.fleeH = Math.atan2(fy, fx);
+      f.h = f.h + side * 0.5;                       // snap part of the turn during the C
+      f.v = hit ? K.burstHit : K.burstNear * (1 - d / K.fleeRadius * 0.4);
+      f.panic = 1;
+    }
+    if (hitAny && navigator.vibrate) navigator.vibrate(8);
+  });
+
+  // Visibility: only animate when the pond is on screen and the tab is visible.
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? start() : stop(); }, { threshold: 0.05 }).observe(pond);
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+
+  function staticScene() {
+    stop(); fishLayer.replaceChildren(); fish = [];
+    fish.push(makeFish(110, 92, -0.08)); fish.push(makeFish(232, 178, 0.06));
+    fish.forEach(draw);
+  }
+  function reset() {
+    if (reduced()) { staticScene(); return; }
+    fishLayer.replaceChildren(); fish = [];
+    fish.push(makeFish(120, 96, -0.05)); fish.push(makeFish(-20, 184, 0.04));
+    t = 0; nextSpawn = 2.5; groupLeft = 0; start();
+  }
+  mq.addEventListener('change', reset);
+  rmToggle.addEventListener('change', reset);
+  reset();
+
+  // Test hooks for the frame checker (not part of the product).
+  window.__pond = { step: dt => step(dt), fish: () => fish.map(f => ({ x: f.x, y: f.y, h: f.h, v: f.v })), stop, K,
+    place: arr => { fishLayer.replaceChildren(); fish = arr.map(([x, y, h]) => makeFish(x, y, h)); fish.forEach(draw); nextSpawn = 99; } };
+})();
+</script>
+</body>
+</html>

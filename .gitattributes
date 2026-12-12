@@ -1,0 +1,10 @@
+# Normalise line endings so Prettier checks pass on Windows and in CI.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.mp4 binary
+*.ico binary
+*.woff2 binary

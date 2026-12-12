@@ -1,0 +1,116 @@
+/* Sushi King design tokens (from Figma file fmo8uMz2q4pB5t35ZCVFLl, 12 Dec 2026).
+ * Tailwind v4: import this file once in app/globals.css (`@import "./tokens.css";`).
+ * One theme only (light). "Dark section" is NOT a dark mode: it re-colours the
+ * cinematic bands (hero, Feito na hora, O salão, Cardápio "Para terminar", footer).
+ * Put data-section="dark" on those <section>s and every semantic token follows.
+ */
+
+@theme {
+  /* ---------- primitives ---------- */
+  --color-gold-300: #D9BE97;  --color-gold-500: #B98B55;  --color-gold-600: #9C7243;  --color-gold-700: #7A5833;
+  --color-crimson-300: #F27A8A; --color-crimson-500: #C8102E; --color-crimson-600: #A50D26; /* logo wordmark only */
+  --color-ink-950: #0E0D0C; --color-ink-900: #121110; --color-ink-850: #1C1A19; --color-ink-800: #26231F;
+  --color-ink-700: #34302B; --color-ink-500: #6E6862; --color-ink-400: #A39B91;
+  --color-paper-0: #FFFFFF; --color-paper-50: #FAF8F5; --color-paper-100: #F4F1EC; --color-paper-200: #E3DDD3; --color-paper-300: #CFC7BA;
+  --color-oak-500: #C8955E;
+  --color-sage-300: #A9C2AE; --color-sage-500: #8E958F; --color-sage-700: #4E6B57;
+  --color-blossom-500: #B8326E;
+  --color-amber-300: #E3B25C; --color-amber-600: #8F5A0C;
+  --color-error-300: #F08A80; --color-error-600: #B42318;
+  --color-aburi-300: #E8987A; --color-aburi-500: #B5502A; --color-aburi-600: #9C4424; --color-aburi-700: #843A1F;
+
+  /* ---------- semantic (Light) — use these in components ---------- */
+  --color-canvas: var(--color-paper-0);
+  --color-surface: var(--color-paper-50);
+  --color-elevated: var(--color-paper-0);
+  --color-inverse: var(--color-ink-900);
+  --color-fg: var(--color-ink-850);
+  --color-fg-muted: var(--color-ink-500);
+  --color-fg-inverse: var(--color-paper-100);
+  --color-border-subtle: var(--color-paper-200);
+  --color-border-strong: var(--color-paper-300);
+  --color-brand-gold: var(--color-gold-500);
+  --color-brand-gold-text: var(--color-gold-700);
+  --color-brand-crimson: var(--color-crimson-500);
+  --color-primary: var(--color-aburi-500);          /* the ONE primary action per view */
+  --color-primary-hover: var(--color-aburi-600);
+  --color-primary-pressed: var(--color-aburi-700);
+  --color-on-primary: var(--color-paper-0);         /* 5.07:1 on aburi-500 */
+  --color-link: var(--color-aburi-700);
+  --color-focus: var(--color-gold-600);
+  --color-status-available: var(--color-sage-700);  /* Livre */
+  --color-status-limited: var(--color-amber-600);   /* Quase cheio, late (kitchen) */
+  --color-status-full: var(--color-error-600);      /* Esgotado, Atrasada */
+  --color-accent-oak: var(--color-oak-500);
+  --color-accent-blossom: var(--color-blossom-500);
+
+  /* ---------- spacing (Figma "Spacing") ---------- */
+  --spacing: 4px; /* Tailwind base; Figma steps: 2 4 8 12 16 20 24 32 40 48 64 80 96 128 160 */
+
+  /* ---------- radius (Figma "Radius") ---------- */
+  --radius-xs: 2px;   /* badges, status tags */
+  --radius-sm: 4px;   /* buttons, inputs, chips */
+  --radius-md: 8px;   /* cards, table tiles, kitchen cards */
+  --radius-lg: 16px;
+  --radius-sheet: 20px; /* top corners of bottom sheets */
+
+  /* ---------- type ---------- */
+  --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif; /* headlines */
+  --font-sans: "Jost", system-ui, sans-serif;                              /* UI, hero, prices */
+
+  /* ---------- motion (motion-spec §2) ---------- */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --dur-press: 140ms; --dur-fast: 180ms; --dur-base: 240ms; --dur-sheet: 400ms; --dur-reveal: 700ms;
+}
+
+/* Cinematic bands: same names, night values. Scoped, never a theme switch. */
+[data-section="dark"] {
+  --color-canvas: var(--color-ink-900);
+  --color-surface: var(--color-ink-850);
+  --color-elevated: var(--color-ink-800);
+  --color-inverse: var(--color-paper-100);
+  --color-fg: var(--color-paper-100);
+  --color-fg-muted: var(--color-ink-400);
+  --color-fg-inverse: var(--color-ink-900);
+  --color-border-subtle: var(--color-ink-700);
+  --color-border-strong: var(--color-ink-500);
+  --color-brand-gold-text: var(--color-gold-300);
+  --color-link: var(--color-aburi-300);
+  --color-focus: var(--color-gold-300);
+  --color-status-available: var(--color-sage-300);
+  --color-status-limited: var(--color-amber-300);
+  --color-status-full: var(--color-error-300);
+  background: var(--color-canvas);
+  color: var(--color-fg);
+}
+
+/* ---------- text styles (Figma name → utility) ----------
+ * line-height and tracking as in Figma; sizes in px for 1:1 handoff, convert to rem in code.
+ */
+@utility text-display-hero   { font: 400 96px/1.02 var(--font-sans);  letter-spacing: -0.02em; }
+@utility text-mobile-hero    { font: 400 52px/1.02 var(--font-sans);  letter-spacing: -0.02em; }
+@utility text-display-xl     { font: 400 96px/1.05 var(--font-serif); letter-spacing: -0.02em; }
+@utility text-display-l      { font: 500 72px/1.08 var(--font-serif); letter-spacing: -0.015em; }
+@utility text-h1             { font: 500 56px/1.10 var(--font-serif); letter-spacing: -0.01em; }
+@utility text-h2             { font: 500 40px/1.15 var(--font-serif); letter-spacing: -0.005em; }
+@utility text-h3             { font: 500 28px/1.25 var(--font-serif); }
+@utility text-h4             { font: 500 22px/1.30 var(--font-sans); }
+@utility text-mobile-display { font: 400 52px/1.08 var(--font-serif); letter-spacing: -0.015em; }
+@utility text-mobile-h1      { font: 500 40px/1.12 var(--font-serif); letter-spacing: -0.01em; }
+@utility text-mobile-h2      { font: 500 30px/1.18 var(--font-serif); letter-spacing: -0.005em; }
+@utility text-body-l         { font: 400 18px/1.6 var(--font-sans); }
+@utility text-body-m         { font: 400 16px/1.6 var(--font-sans); }
+@utility text-body-s         { font: 400 14px/1.5 var(--font-sans); }
+@utility text-label          { font: 500 15px/1.2 var(--font-sans); letter-spacing: 0.01em; }
+@utility text-overline       { font: 600 12px/1.2 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; }
+@utility text-caption        { font: 400 12px/1.4 var(--font-sans); letter-spacing: 0.005em; }
+@utility text-price-xl       { font: 400 72px/1.10 var(--font-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+@utility text-price-l        { font: 500 40px/1.10 var(--font-sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+@utility text-kitchen-table  { font: 600 48px/1.0 var(--font-sans);  letter-spacing: -0.01em; }
+@utility text-kitchen-item   { font: 500 22px/1.3 var(--font-sans); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

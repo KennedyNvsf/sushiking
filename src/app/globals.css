@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+/* Design tokens: single source in docs/design/tokens.css (generated from Figma).
+ * Imported in place, never copied, so a regenerated file is picked up as is. */
+@import '../../docs/design/tokens.css';
+
+/* next/font serves the families under generated names, exposed as CSS variables on <html>
+ * (see src/app/fonts.ts). Point the token font stacks at them; fallbacks as in tokens.css. */
+@theme {
+  --font-serif: var(--font-shippori-mincho), 'Hiragino Mincho ProN', Georgia, serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light; /* one theme, no dark mode */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 3 px gold ring on keyboard focus only. Offset to be confirmed against Button 22:35 (#2). */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}

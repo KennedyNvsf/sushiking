@@ -1,0 +1,17 @@
+# Source documents owned by the lead and design: never reformatted by tooling.
+CLAUDE.md
+AGENTS.md
+docs/design/
+docs/technical-architecture-brief.md
+.claude/
+
+# Generated / local
+pnpm-lock.yaml
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
+next-env.d.ts

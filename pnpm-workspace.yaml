@@ -1,0 +1,10 @@
+# Dependency build scripts are blocked by default (pnpm 12). Allow only what we need.
+allowBuilds:
+  # Downloads the Supabase CLI binary on install.
+  supabase: true
+  # Not needed: Vercel optimises images; local next/image works without it.
+  sharp: false
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - eslint-scope@9.1.3
+  - eslint@10.17.0

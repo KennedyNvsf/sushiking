@@ -1,0 +1,2 @@
+-- Development and demo data only (CLAUDE.md). Never real customer data: the repository is public.
+-- Filled by the schema tickets (#6 menu, #8 reservations, #12 tables and sessions).
