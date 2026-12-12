@@ -17,17 +17,27 @@ any other change. Dashboard-only settings are listed below.
 ## How deploys happen
 
 - **Every pull request** gets a preview deployment; the Vercel bot comments the URL on the PR.
-- **`main`** deploys to production, which is the **stable demo alias** (`*.vercel.app`) the A4 QR
-  sheet points at. `main` only changes through squash-merged PRs (branch protection).
+- **`main`** deploys to production. The **stable demo alias** is **`https://sushiking-tau.vercel.app`**
+  (`sushiking.vercel.app` was taken); the A4 QR sheet points at it. `main` only changes through squash-merged PRs (branch protection).
 - No production deploys between 21 Dec and 1 Jan (CLAUDE.md): don't merge to `main` in that window
   unless the lead asks.
 
 ## Who can see what
 
-Vercel's default **Standard Protection** on a Pro team keeps **preview** URLs behind a Vercel login
-(team members only). The **production** alias stays public, which the demo QR codes need.
+The project uses Vercel's Standard Protection ("all except custom domains"), checked on 12 Dec:
+
+| URL                                                                                                    | Access                                                        |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `https://sushiking-tau.vercel.app` (production domain)                                                 | **Public** (HTTP 200). Use this for the demo and the QR sheet |
+| `sushiking-nort-brand.vercel.app`, `sushiking-git-<branch>-nort-brand.vercel.app`, per-deployment URLs | Vercel login, NortBrand team only (302 to SSO)                |
+
 To show a preview to someone outside the team, use a shareable link from the deployment page
-rather than turning protection off.
+rather than turning protection off. When the real domain exists (Q1), it is public as a custom
+domain.
+
+Note: the project's **first** deployment (PR #25's branch) was served on the production aliases
+because no production deployment existed yet; the production branch is `main`, and the first
+merge to `main` replaces it.
 
 ## Environment variables
 
