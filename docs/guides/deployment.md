@@ -1,0 +1,60 @@
+# Deployment (Vercel)
+
+## The project
+
+| Item             | Value                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Team             | NortBrand (`nort-brand`, Pro) — ADR-005                                                                                                                                                  |
+| Project          | `sushiking`                                                                                                                                                                              |
+| Git              | `KennedyNvsf/sushiking`, connected; production branch `main`                                                                                                                             |
+| Framework / Node | Next.js (set in `vercel.json`) / 26.x (from `engines` in `package.json`)                                                                                                                 |
+| Function region  | `cdg1` (Paris), set in `vercel.json`: closest to Famalicão and to an EU Supabase region. Create the Supabase project in **eu-west-3 (Paris)** so the database and functions sit together |
+| Owner today      | NortBrand; client ownership for production is open question Q2 (due 4 Jan)                                                                                                               |
+
+Settings that change the build live in `vercel.json`, so they go through a pull request like
+any other change. Dashboard-only settings are listed below.
+
+## How deploys happen
+
+- **Every pull request** gets a preview deployment; the Vercel bot comments the URL on the PR.
+- **`main`** deploys to production, which is the **stable demo alias** (`*.vercel.app`) the A4 QR
+  sheet points at. `main` only changes through squash-merged PRs (branch protection).
+- No production deploys between 21 Dec and 1 Jan (CLAUDE.md): don't merge to `main` in that window
+  unless the lead asks.
+
+## Who can see what
+
+Vercel's default **Standard Protection** on a Pro team keeps **preview** URLs behind a Vercel login
+(team members only). The **production** alias stays public, which the demo QR codes need.
+To show a preview to someone outside the team, use a shareable link from the deployment page
+rather than turning protection off.
+
+## Environment variables
+
+Names come from `.env.example`; values are set in Vercel, never in the repository.
+
+| Variable                        | Production                | Preview              | Development             | Set when                                  |
+| ------------------------------- | ------------------------- | -------------------- | ----------------------- | ----------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | demo Supabase project     | same                 | local CLI               | Supabase project created (needs approval) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable key           | same                 | local CLI               | same                                      |
+| `NEXT_PUBLIC_SITE_URL`          | the production alias      | the production alias | `http://localhost:3000` | Sentry/SEO work                           |
+| `NEXT_PUBLIC_SENTRY_DSN`        | Sentry DSN                | same                 | unset                   | #23                                       |
+| `SUPABASE_SERVICE_ROLE_KEY`     | secret key, **Sensitive** | same, Sensitive      | local CLI               | Supabase project created                  |
+| `SENTRY_AUTH_TOKEN`             | build only, **Sensitive** | same                 | unset                   | #23                                       |
+
+Add one with the CLI (from a linked checkout):
+
+```bash
+vercel env add NEXT_PUBLIC_SUPABASE_URL production --scope nort-brand
+vercel env pull .env.local --scope nort-brand   # local copy, ignored by git
+```
+
+Pages validate the env on first use (`src/lib/env/`), so deploys succeed before Supabase exists;
+a route that needs a missing variable fails with a message naming it.
+
+## Local link
+
+`vercel link --project sushiking --scope nort-brand` writes `.vercel/` and a `.env.local` with a
+short-lived `VERCEL_OIDC_TOKEN`. Both are ignored by git. The CLI also appends `.vercel` and
+`.env*` to `.gitignore`: discard that edit, because the extra `.env*` line overrides the
+`!.env.example` exception.
