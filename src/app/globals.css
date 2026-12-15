@@ -34,3 +34,14 @@
     outline: none;
   }
 }
+
+/* Decisions log (12 Dec): all prices in Jost Regular. tokens.css still ships text-price-l at
+ * weight 500; this later declaration wins until design regenerates tokens.css (tech-debt). */
+@utility text-price-l {
+  font-weight: 400;
+}
+
+/* Toast width from Figma 23:72 (420 px). Sonner reads --width and goes full-width on phones. */
+[data-sonner-toaster] {
+  --width: 420px;
+}

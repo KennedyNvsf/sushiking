@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 
+import { MotionProvider } from '@/components/providers/motion-provider'
+import { Toaster } from '@/components/ui/toaster'
 import { site } from '@/content/site'
 
 import { jost, shipporiMincho } from './fonts'
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang={site.locale} className={`${shipporiMincho.variable} ${jost.variable}`}>
-      <body>{children}</body>
+      <body>
+        <MotionProvider>{children}</MotionProvider>
+        <Toaster />
+      </body>
     </html>
   )
 }

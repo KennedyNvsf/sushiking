@@ -9,3 +9,4 @@ Walkthroughs written with each pull request, by topic (not by ticket). Every gui
 | [images.md](images.md)                       | Image register: source, licence and alt text for every image in the repo             |
 | [deployment.md](deployment.md)               | Vercel project, preview and production deploys, protection, env vars per environment |
 | [testing.md](testing.md)                     | The e2e page harness: checks, projects, adding a page or a check, running it         |
+| [ui-components.md](ui-components.md)         | Tokens, dark bands, the base components and how to add one                           |
