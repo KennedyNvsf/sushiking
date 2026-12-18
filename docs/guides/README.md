@@ -2,11 +2,12 @@
 
 Walkthroughs written with each pull request, by topic (not by ticket). Every guide is listed here.
 
-| Guide                                        | Covers                                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [local-development.md](local-development.md) | Prerequisites, first run, scripts, env variables, local Supabase, project layout     |
-| [ci.md](ci.md)                               | What CI runs, the bundle secret check, database tests, how to reproduce CI locally   |
-| [images.md](images.md)                       | Image register: source, licence and alt text for every image in the repo             |
-| [deployment.md](deployment.md)               | Vercel project, preview and production deploys, protection, env vars per environment |
-| [testing.md](testing.md)                     | The e2e page harness: checks, projects, adding a page or a check, running it         |
-| [ui-components.md](ui-components.md)         | Tokens, dark bands, the base components and how to add one                           |
+| Guide                                        | Covers                                                                                          |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [local-development.md](local-development.md) | Prerequisites, first run, scripts, env variables, local Supabase, project layout                |
+| [ci.md](ci.md)                               | What CI runs, the bundle secret check, database tests, how to reproduce CI locally              |
+| [images.md](images.md)                       | Image register: source, licence and alt text for every image in the repo                        |
+| [deployment.md](deployment.md)               | Vercel project, preview and production deploys, protection, env vars per environment            |
+| [testing.md](testing.md)                     | The e2e page harness: checks, projects, adding a page or a check, running it                    |
+| [ui-components.md](ui-components.md)         | Tokens, dark bands, the base components and how to add one                                      |
+| [site-shell.md](site-shell.md)               | Header, mobile menu, reserve bar, footer, focus under fixed layers, building a page with a hero |
