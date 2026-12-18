@@ -1,6 +1,7 @@
 # Sushi King — Technical Architecture Brief
 
 Version 1.0 · 12 December 2026 · NortBrand Development
+Revision 18 December 2026 (lead): launch moved from Wednesday 20 to **Sunday 31 January 2027**. Dates below updated; nothing else changed.
 Status: **approved by the lead, 12 December 2026** (go-ahead given with the repository and the
 Sentry decision). This file lives in the repository as `docs/technical-architecture-brief.md`
 and in the project docs as `sushiking/technical-architecture-brief.md`; `CLAUDE.md` is
@@ -24,7 +25,7 @@ Legend: [C] confirmed · [A] assumed · [?] open
 | Platforms | One Next.js web app: public site (desktop + mobile), guest QR app (phone), staff app (laptop + tablet) [C] |
 | Languages | Portuguese only. Strings in one file per route so English can follow [C] |
 | Client demo | **Monday 11 January 2027** [C] |
-| Launch | **Wednesday 20 January 2027** [C] |
+| Launch | **Sunday 31 January 2027** [C] (was 20 January; lead, 18 Dec) |
 | Build start | Monday 14 December 2026 [A]. Reduced work 21 Dec – 1 Jan |
 | Built by | NortBrand dev team, Claude Code, nb-se 100.1 workflow [C] |
 
@@ -46,7 +47,7 @@ Legend: [C] confirmed · [A] assumed · [?] open
 
 Handoff tickets 1–16, 19, 20: website (all pages), menu data, reservations end to end, QR ordering with koi pond, Cozinha panel, staff auth with the three roles, contact form saved to the database with a minimal "Mensagens" view, A4 QR sheet for the demo tables, E2E and an accessibility/performance pass.
 
-### Launch scope (20 January) [C]
+### Launch scope (31 January) [C]
 
 Ticket 17 (Sala + Reservas), ticket 18 (motion pass incl. O salão GSAP; static version is the fallback), Gerente-only actions (§3), domain, privacy page, production environment, demo feedback fixes.
 
@@ -309,7 +310,7 @@ Design docs snapshot (12 Dec) in the repo at `docs/design/`. The 20 issues in `d
 | **M3 Reservations** | 17 Dec – 6 Jan | 8, 9, 10 | Booking end to end; race test passes |
 | **M4 QR ordering and kitchen** | 4 – 9 Jan | 12, 13, 14, 15, 16 + staff roles, Mensagens, A4 QR sheet | Round from a phone reaches the kitchen in ~1 s |
 | **M5 Demo** | 7 – 11 Jan | 19, 20 (demo pass), resume check | Client demo Mon 11 Jan |
-| **M6 Launch** | 12 – 20 Jan | 17, 18, Gerente actions, domain, privacy, production, feedback | nb dev §104 checklist; launch Wed 20 Jan |
+| **M6 Launch** | 12 – 31 Jan | 17, 18, Gerente actions, domain, privacy, production, feedback | nb dev §104 checklist; launch Sun 31 Jan |
 
 ## 26. Definition of Ready — status
 
@@ -321,7 +322,7 @@ Design docs snapshot (12 Dec) in the repo at `docs/design/`. The 20 issues in `d
 | Integrations, email, payments | Done: Sentry only; no email; no payments |
 | Hosting, environments | Done for demo; production Q1–Q2 open (4 Jan) |
 | Testing, performance, accessibility, observability | Done |
-| Stage 00 | Dates checked (demo Mon 11 Jan, launch Wed 20 Jan); no domain yet; no client accounts; nothing to buy before the demo |
+| Stage 00 | Dates checked (demo Mon 11 Jan, launch Wed 20 Jan, moved to Sun 31 Jan on 18 Dec); no domain yet; no client accounts; nothing to buy before the demo |
 | Maintenance | Assumed NortBrand (Q9) |
 | Repository | `KennedyNvsf/sushiking`, local `C:\dev\sushiking` |
 | `CLAUDE.md` | Produced from the template, 12 Dec 2026 |

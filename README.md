@@ -4,7 +4,7 @@ Website with live same-day reservations, QR table ordering and a staff app (Cozi
 Reservas) for Sushi King, a rodízio restaurant in Vila Nova de Famalicão. One Next.js app,
 Portuguese only. Built by NortBrand.
 
-- **Client demo:** Monday 11 January 2027 · **Launch:** Wednesday 20 January 2027
+- **Client demo:** Monday 11 January 2027 · **Launch:** Sunday 31 January 2027
 - **Brief:** [docs/technical-architecture-brief.md](docs/technical-architecture-brief.md)
 - **Design:** [docs/design/](docs/design/README.md) and Figma `fmo8uMz2q4pB5t35ZCVFLl`
 

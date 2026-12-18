@@ -69,8 +69,8 @@ open proxy. Turning it off would mean planting a decoy page at that path; we lea
 ## What Sentry still adds
 
 Sentry derives a **city-level location** (`user.geo`) from the sender's IP at ingest, even with
-"Prevent storing IP addresses" on. No IP, name or contact data is stored. Logged as tech-debt #24
-for a decision.
+"Prevent storing IP addresses" on. No IP, name or contact data is stored. **Accepted by the lead on 18 Dec 2026**: kept as is
+(coarse location, useful for telling restaurant-network errors from remote ones).
 
 ## Checking it works
 
