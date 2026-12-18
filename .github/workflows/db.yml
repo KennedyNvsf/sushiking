@@ -2,10 +2,10 @@ name: Database tests
 
 on:
   pull_request:
-    paths: ['supabase/**', '.github/workflows/db.yml']
+    paths: ['supabase/**', 'src/lib/supabase/database.types.ts', '.github/workflows/db.yml']
   push:
     branches: [main]
-    paths: ['supabase/**', '.github/workflows/db.yml']
+    paths: ['supabase/**', 'src/lib/supabase/database.types.ts', '.github/workflows/db.yml']
 
 concurrency:
   group: db-${{ github.ref }}
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   pgtap:
-    name: Migrations and pgTAP (local Supabase)
+    name: Migrations, pgTAP and generated types (local Supabase)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -24,10 +24,25 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: 3.6.0
-      - name: Start local Supabase (database only)
-        run: supabase start --exclude gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      # Database and postgres-meta only (postgres-meta serves `supabase gen types`).
+      - name: Start local Supabase (migrations + seed)
+        run: supabase start --exclude gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,studio,edge-runtime,logflare,vector,supavisor
       - name: Run pgTAP tests
         run: supabase test db
+      - name: Generated types match the schema
+        run: |
+          supabase gen types --lang typescript > generated.database.types.ts
+          if ! diff -u src/lib/supabase/database.types.ts generated.database.types.ts; then
+            echo "::error file=src/lib/supabase/database.types.ts::Out of date with the migrations. Download the 'database-types' artifact from this run (or run 'supabase gen types --lang typescript' locally) and commit it as src/lib/supabase/database.types.ts."
+            exit 1
+          fi
+      - name: Upload the generated types
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: database-types
+          path: generated.database.types.ts
+          if-no-files-found: ignore
       - name: Stop
         if: always()
         run: supabase stop --no-backup
