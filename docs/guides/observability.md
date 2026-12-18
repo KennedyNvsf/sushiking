@@ -58,12 +58,34 @@ Sentry's own server-side data scrubbing stays on as a second layer.
 When a feature needs another origin (a map embed on /contactos, for example), add it to the
 directive it needs in `csp.ts` and its test.
 
+## The `/sentry-tunnel` route on Vercel builds
+
+On every Vercel build, `withSentryConfig` writes `app/sentry-tunnel/route.js`
+(`export { POST } from '@sentry/nextjs/tunnel'`), so the route table shows `ƒ /sentry-tunnel`. We
+don't use it: the browser sends straight to Sentry's EU ingest. The handler only forwards
+envelopes for our own project's DSN (which is public anyway) and strips cookies, so it is not an
+open proxy. Turning it off would mean planting a decoy page at that path; we leave it.
+
+## What Sentry still adds
+
+Sentry derives a **city-level location** (`user.geo`) from the sender's IP at ingest, even with
+"Prevent storing IP addresses" on. No IP, name or contact data is stored. Logged as tech-debt #24
+for a decision.
+
 ## Checking it works
 
 1. Set `NEXT_PUBLIC_SENTRY_DSN` (from Sentry: project → Client Keys) in `.env.local`.
 2. `pnpm build && pnpm start`, open `/dev/sentry-test` (server error) and run
    `setTimeout(() => { throw new Error('client test 912 345 678') })` in the browser console.
 3. In Sentry, both issues show `[phone]` / `[email]` instead of the values.
+
+Verified on the PR #30 preview, 18 Dec: the server error (`GET /dev/sentry-test`) and a client error
+arrived as "reserva para Ana, [phone], [email]"; the stored events had no IP, email, headers,
+cookies or console breadcrumbs, and were tagged `environment: preview`. Source maps uploaded during
+the Vercel build.
+
+Note: a test error thrown from a browser extension's isolated script context never reaches the
+page's error handler; throw it from the page itself (the DevTools console works).
 
 ## Environment variables
 
