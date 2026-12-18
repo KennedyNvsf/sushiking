@@ -9,4 +9,9 @@ export type HarnessRoute = {
   name: string
 }
 
-export const routes = [{ path: '/', name: 'Home' }] as const satisfies readonly HarnessRoute[]
+export const routes = [
+  { path: '/', name: 'Home' },
+  // Component showcase (#2): every base component and state, light and dark band.
+  // 404 in production, so run the harness against local builds or previews.
+  { path: '/dev/ui', name: 'Componentes base' },
+] as const satisfies readonly HarnessRoute[]
