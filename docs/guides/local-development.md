@@ -22,6 +22,10 @@ pnpm dev              # http://localhost:3000
 `pnpm install` allows build scripts only for `supabase` (see `pnpm-workspace.yaml`); pnpm
 blocks the rest by default.
 
+No environment variables are needed to start: pages validate the env on first use, and Sentry
+stays off without a DSN. Checked on a fresh clone from GitHub on 18 Dec (`7605bd3`): frozen install
+in about 75 s (it passes the one-day release-age policy), then `pnpm dev` served `/` and `/dev/ui`.
+
 ## Scripts
 
 | Script                                  | What it does                                                                                   |
