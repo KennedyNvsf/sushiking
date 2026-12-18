@@ -31,7 +31,7 @@ CI: [docs/guides/ci.md](docs/guides/ci.md).
 ```bash
 pnpm dev | build | start
 pnpm typecheck | lint | format | format:check
-pnpm test | test:e2e | check:secrets
+pnpm test | test:e2e | check:secrets | check:release
 pnpm db:start | db:stop | db:test
 ```
 

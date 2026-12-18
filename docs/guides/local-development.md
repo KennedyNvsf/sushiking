@@ -24,17 +24,18 @@ blocks the rest by default.
 
 ## Scripts
 
-| Script                                  | What it does                                                                       |
-| --------------------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm dev`                              | Next dev server (Turbopack)                                                        |
-| `pnpm build` / `pnpm start`             | Production build / serve it                                                        |
-| `pnpm typecheck`                        | `next typegen` (route types such as `PageProps<'/'>`) then `tsc --noEmit`          |
-| `pnpm lint`                             | ESLint flat config, zero warnings allowed. `next lint` no longer exists in Next 16 |
-| `pnpm format` / `format:check`          | Prettier with the Tailwind class sorter                                            |
-| `pnpm test`                             | Vitest unit tests (`src/**/*.test.ts`)                                             |
-| `pnpm test:e2e`                         | Playwright + axe against a production build on port 3100                           |
-| `pnpm check:secrets`                    | Bundle secret check (run after `build`)                                            |
-| `pnpm db:start` / `db:stop` / `db:test` | Local Supabase stack / pgTAP tests                                                 |
+| Script                                  | What it does                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Next dev server (Turbopack)                                                                    |
+| `pnpm build` / `pnpm start`             | Production build / serve it                                                                    |
+| `pnpm typecheck`                        | `next typegen` (route types such as `PageProps<'/'>`) then `tsc --noEmit`                      |
+| `pnpm lint`                             | ESLint flat config, zero warnings allowed. `next lint` no longer exists in Next 16             |
+| `pnpm format` / `format:check`          | Prettier with the Tailwind class sorter                                                        |
+| `pnpm test`                             | Vitest unit tests (`src/**/*.test.ts`)                                                         |
+| `pnpm test:e2e`                         | Playwright + axe against a production build on port 3100                                       |
+| `pnpm check:secrets`                    | Bundle secret check (run after `build`)                                                        |
+| `pnpm check:release`                    | Pre-launch guard: fails until launch-ready; `--warn` to report only ([release.md](release.md)) |
+| `pnpm db:start` / `db:stop` / `db:test` | Local Supabase stack / pgTAP tests                                                             |
 
 ## Environment variables
 

@@ -11,3 +11,4 @@ Walkthroughs written with each pull request, by topic (not by ticket). Every gui
 | [testing.md](testing.md)                     | The e2e page harness: checks, projects, adding a page or a check, running it                    |
 | [ui-components.md](ui-components.md)         | Tokens, dark bands, the base components and how to add one                                      |
 | [site-shell.md](site-shell.md)               | Header, mobile menu, reserve bar, footer, focus under fixed layers, building a page with a hero |
+| [release.md](release.md)                     | The release guard: what blocks launch, how to mark it, how to run it                            |
