@@ -14,11 +14,11 @@ If anything here conflicts with a later instruction from the lead, ask before ac
   client-visible in the portal; infra, database and backend tickets are team-only.
 - **Primary actions:** a visitor books a table on /reservar; a guest scans the table QR and
   sends a round to the kitchen (ADR-001, ADR-003).
-- **Client demo:** Monday 11 January 2027. **Launch:** Wednesday 20 January 2027.
+- **Client demo:** Monday 11 January 2027. **Launch:** Sunday 31 January 2027 (moved from 20 Jan by the lead, 18 Dec).
   Week 1 starts Monday 14 December 2026. Reduced work 21 Dec – 1 Jan, no production deploys
   in that window. Every date change is a `|DOCS|` ticket that updates these lines.
 - **Milestones:** M1 Foundation (18 Dec) · M2 Website (8 Jan) · M3 Reservations (6 Jan) ·
-  M4 QR ordering and kitchen (9 Jan) · M5 Demo (11 Jan) · M6 Launch (20 Jan).
+  M4 QR ordering and kitchen (9 Jan) · M5 Demo (11 Jan) · M6 Launch (31 Jan).
 - **Tickets:** the 20 issues in `docs/design/github-issues.md` are approved (Kennedy, 12 Dec).
   Create them from that file, but in milestones M1–M6, not the single "Development · Demo"
   milestone: M1 = 1, 2, 3 · M2 = 4, 5, 6, 7, 11 · M3 = 8, 9, 10 · M4 = 12–16 · M5 = 19, 20 ·
