@@ -1,8 +1,17 @@
+import { withSentryConfig } from '@sentry/nextjs/config'
 import type { NextConfig } from 'next'
 
-// Baseline security headers (brief §8). The Content-Security-Policy is added with the
-// Sentry and Supabase origins once they exist: see docs/tech-debt.md.
+import { buildCsp } from './src/lib/security/csp'
+
+// Security headers (brief §8). The CSP is static so pages stay prerendered: see src/lib/security/csp.ts.
 const securityHeaders = [
+  {
+    key: 'Content-Security-Policy',
+    value: buildCsp({
+      isDev: process.env.NODE_ENV === 'development',
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    }),
+  },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -29,4 +38,15 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+/**
+ * Sentry build step: uploads source maps when SENTRY_AUTH_TOKEN is set (Vercel builds only) and then
+ * deletes them, so they are never served. No token (local, CI): nothing is uploaded.
+ */
+export default withSentryConfig(nextConfig, {
+  org: 'nortbrand',
+  project: 'sushiking',
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  telemetry: false,
+})
