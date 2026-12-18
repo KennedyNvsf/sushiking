@@ -45,3 +45,26 @@
 [data-sonner-toaster] {
   --width: 420px;
 }
+
+/* Site shell (ticket #3). Solid header height: 48 px row + 12 px padding top and bottom + 1 px
+ * hairline on phones; 56 + 16 + 16 + 1 from 1024 px. Pages pad main by it; focus and in-page links
+ * scroll clear of the header, and of the mobile reserve bar (76 px). */
+:root {
+  --site-header-h: calc(var(--spacing) * 18 + 1px);
+}
+
+@media (width >= 64rem) {
+  :root {
+    --site-header-h: calc(var(--spacing) * 22 + 1px);
+  }
+}
+
+html {
+  scroll-padding-top: var(--site-header-h);
+}
+
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: calc(var(--spacing) * 19);
+  }
+}
