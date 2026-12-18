@@ -1,0 +1,42 @@
+/**
+ * Content-Security-Policy (brief §8). Static, without nonces: a nonce would make every page render
+ * dynamically, and CLAUDE.md requires Home, /precos, /contactos and /cardapio to stay static. So
+ * inline scripts are allowed (Next.js bootstraps with inline scripts); everything else is locked to
+ * our origin plus the two services the browser talks to: Supabase (REST + Realtime) and Sentry.
+ */
+type CspInput = {
+  isDev: boolean
+  /** NEXT_PUBLIC_SUPABASE_URL, when known at build time. */
+  supabaseUrl?: string | undefined
+}
+
+/** Sentry's EU ingest (the nortbrand organisation stores data in the EU region). */
+export const SENTRY_INGEST = 'https://*.ingest.de.sentry.io'
+
+export function buildCsp({ isDev, supabaseUrl }: CspInput): string {
+  const connect = ["'self'", SENTRY_INGEST]
+  if (supabaseUrl) {
+    const { origin, host } = new URL(supabaseUrl)
+    connect.push(origin, `wss://${host}`)
+  }
+
+  const directives: Record<string, string[]> = {
+    'default-src': ["'self'"],
+    // 'unsafe-eval' only in development (React Refresh).
+    'script-src': ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': ["'self'", 'data:', 'blob:'],
+    'font-src': ["'self'"],
+    'media-src': ["'self'"],
+    'connect-src': connect,
+    'worker-src': ["'self'", 'blob:'],
+    'object-src': ["'none'"],
+    'base-uri': ["'self'"],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'none'"],
+  }
+
+  const policy = Object.entries(directives).map(([name, values]) => `${name} ${values.join(' ')}`)
+  if (!isDev) policy.push('upgrade-insecure-requests')
+  return policy.join('; ')
+}

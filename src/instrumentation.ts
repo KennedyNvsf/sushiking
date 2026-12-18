@@ -1,0 +1,10 @@
+import * as Sentry from '@sentry/nextjs'
+
+/** Starts Sentry in the Node and edge runtimes (Next.js instrumentation hook). */
+export async function register() {
+  if (process.env.NEXT_RUNTIME === 'nodejs') await import('./sentry.server.config')
+  if (process.env.NEXT_RUNTIME === 'edge') await import('./sentry.edge.config')
+}
+
+/** Reports errors from Server Components, Route Handlers and Server Actions. */
+export const onRequestError = Sentry.captureRequestError
