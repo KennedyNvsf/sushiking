@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "contact_messages": {
+            "closures": {
+                  Row: {
+                    "created_at": string,"day": string,"reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"day": string,"reason"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"day"?: string,"reason"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"contact_messages": {
                   Row: {
                     "archived_at": string | null,"consent_at": string,"created_at": string,"email": string | null,"event_date": string | null,"id": string,"message": string,"name": string,"party_size": number | null,"phone": string,"subject": Database["public"]['Enums']["contact_subject"]
                   }
@@ -85,18 +99,99 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"reservations": {
+                  Row: {
+                    "anonymised_at": string | null,"arrival_at": string,"code": string,"consent_at": string | null,"created_at": string,"email": string | null,"guest_name": string | null,"id": string,"manage_token_hash": string | null,"notes": string | null,"party_size": number,"phone_e164": string | null,"source": Database["public"]['Enums']["reservation_source"],"status": Database["public"]['Enums']["reservation_status"],"table_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anonymised_at"?: string | null,"arrival_at": string,"code": string,"consent_at"?: string | null,"created_at"?: string,"email"?: string | null,"guest_name"?: string | null,"id"?: string,"manage_token_hash"?: string | null,"notes"?: string | null,"party_size": number,"phone_e164"?: string | null,"source": Database["public"]['Enums']["reservation_source"],"status"?: Database["public"]['Enums']["reservation_status"],"table_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "anonymised_at"?: string | null,"arrival_at"?: string,"code"?: string,"consent_at"?: string | null,"created_at"?: string,"email"?: string | null,"guest_name"?: string | null,"id"?: string,"manage_token_hash"?: string | null,"notes"?: string | null,"party_size"?: number,"phone_e164"?: string | null,"source"?: Database["public"]['Enums']["reservation_source"],"status"?: Database["public"]['Enums']["reservation_status"],"table_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reservations_table_id_fkey"
+      columns: ["table_id"]
+isOneToOne: false
+      referencedRelation: "tables"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"restaurant_settings": {
+                  Row: {
+                    "est_stay_min": number,"hold_window_min": number,"id": boolean,"max_party_online": number,"no_show_grace_min": number,"quase_cheio_max": number,"slot_interval_min": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "est_stay_min"?: number,"hold_window_min"?: number,"id"?: boolean,"max_party_online"?: number,"no_show_grace_min"?: number,"quase_cheio_max"?: number,"slot_interval_min"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "est_stay_min"?: number,"hold_window_min"?: number,"id"?: boolean,"max_party_online"?: number,"no_show_grace_min"?: number,"quase_cheio_max"?: number,"slot_interval_min"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"service_periods": {
+                  Row: {
+                    "closes_at": string,"last_arrival": string,"opens_at": string,"service": Database["public"]['Enums']["service"],"weekday": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closes_at": string,"last_arrival": string,"opens_at": string,"service": Database["public"]['Enums']["service"],"weekday": number
+                  }
+                  Update: {
+                    "closes_at"?: string,"last_arrival"?: string,"opens_at"?: string,"service"?: Database["public"]['Enums']["service"],"weekday"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"slot_availability": {
+                  Row: {
+                    "arrival_at": string,"party_size": number,"service": Database["public"]['Enums']["service"],"status": Database["public"]['Enums']["slot_status"],"tables_left": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arrival_at": string,"party_size": number,"service": Database["public"]['Enums']["service"],"status": Database["public"]['Enums']["slot_status"],"tables_left": number
+                  }
+                  Update: {
+                    "arrival_at"?: string,"party_size"?: number,"service"?: Database["public"]['Enums']["service"],"status"?: Database["public"]['Enums']["slot_status"],"tables_left"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tables": {
+                  Row: {
+                    "created_at": string,"id": string,"is_bookable": boolean,"label": string,"position": number,"seats": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_bookable"?: boolean,"label": string,"position": number,"seats": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_bookable"?: boolean,"label"?: string,"position"?: number,"seats"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "submit_contact_message":
+            "create_reservation":
+{ Args: { "p_arrival": string,"p_consent": boolean,"p_email"?: string,"p_name": string,"p_notes"?: string,"p_party": number,"p_phone": string }; Returns: {
+              "code": string,"manage_token": string,"reservation_id": string
+            }[]
+                           },
+"submit_contact_message":
 { Args: { "p_client_key": string,"p_consent": boolean,"p_email"?: string,"p_event_date"?: string,"p_message": string,"p_name": string,"p_party_size"?: number,"p_phone": string,"p_subject": Database["public"]['Enums']["contact_subject"] }; Returns: string
                            }
           }
           Enums: {
-            "contact_subject": "grupo"|"evento"|"outro","menu_item_type": "incluido"|"extra"|"bebida"
+            "contact_subject": "grupo"|"evento"|"outro","menu_item_type": "incluido"|"extra"|"bebida","reservation_source": "web"|"staff"|"phone","reservation_status": "confirmed"|"seated"|"completed"|"cancelled"|"no_show","service": "almoco"|"jantar","slot_status": "livre"|"quase_cheio"|"esgotado"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -216,7 +311,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "contact_subject": ["grupo", "evento", "outro"],"menu_item_type": ["incluido", "extra", "bebida"]
+            "contact_subject": ["grupo", "evento", "outro"],"menu_item_type": ["incluido", "extra", "bebida"],"reservation_source": ["web", "staff", "phone"],"reservation_status": ["confirmed", "seated", "completed", "cancelled", "no_show"],"service": ["almoco", "jantar"],"slot_status": ["livre", "quase_cheio", "esgotado"]
           }
         }
 } as const

@@ -110,3 +110,51 @@ Migration `20261219120000_contact_messages.sql`, tests `020_contact_messages.tes
   than a day are deleted.
 - The `private` schema holds helpers that the API does not expose (it is not in
   `api.schemas`).
+
+## Reservations (ticket #8)
+
+Migration `20261220120000_reservations.sql`, tests `030_reservations.test.sql` and
+`031_reservation_race.test.sql`. Spec: `docs/design/reservations-technical-spec.md` with the
+decisions-log overrides (same day only, max 4 online, 15 bookable + 5 walk-in tables, 30-minute
+slots, Livre / Quase cheio / Esgotado, single tenant, data removed 2 days after the visit).
+
+**Tables**
+
+| Table                 | Holds                                                                                                                                               | Who reads                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `tables`              | label, seats, `is_bookable` (walk-in tables are never offered online)                                                                               | all staff                                 |
+| `service_periods`     | per ISO weekday and service (`almoco`, `jantar`): opens, closes, last arrival (Lisbon time). A weekday without rows is a closing day                | Sala, Gerente                             |
+| `closures`            | whole days without online bookings                                                                                                                  | Sala, Gerente                             |
+| `restaurant_settings` | one row: slot interval 30, expected stay 100 min (forecast only), max party online 4, "Quase cheio" at ≤ 2 tables, no-show grace 15, hold window 15 | Sala, Gerente                             |
+| `reservations`        | code (6 characters, no 0/O/1/I), arrival, party, status, source, table, guest name/phone/email/notes, manage token hash, consent, `anonymised_at`   | Sala, Gerente (never Cozinha, never anon) |
+| `slot_availability`   | **public**: today's slots × party size 1–4 with `tables_left` and `status`; no personal data                                                        | everyone                                  |
+
+**How availability is computed.** For an arrival time, the bookings whose arrival is within the
+expected stay (100 min) either side are given tables first, largest party to the smallest table
+that fits; the free bookable tables that fit the new party are what is left. It is conservative:
+two bookings that don't overlap each other still count separately, so the restaurant is never
+overbooked. Live occupancy (open table sessions) is added with #12.
+`private.refresh_slot_availability()` rebuilds the public table after any change to bookings,
+tables, hours, closures or settings (statement triggers) and every 5 minutes (pg_cron), which
+also rolls it over to the new day.
+
+**Booking.** `public.create_reservation(arrival, party, name, phone, consent, email?, notes?)`
+(security definer, callable by anon; the `/reservar` Server Action in #9 wraps it) calls
+`private.book_table(..., p_now)`. It checks: the arrival is one of today's slots (Lisbon) and
+in the future, not a closure; party 1–4 for web bookings; consent. Then it takes
+`pg_advisory_xact_lock` for the restaurant **day**, re-checks capacity and inserts. A per-slot
+lock would not be enough: a 19:00 and a 19:30 booking compete for the same tables. It returns
+the id, the code and a 64-character manage token; only its SHA-256 is stored.
+Errors: `P0409` no table left, `22023` invalid input, `23514` a constraint.
+
+**Testing time.** `private.book_table` takes the clock as `p_now`, so the tests book on fixed
+dates (including a DST day) whatever time CI runs. The race test opens two real connections
+with dblink: A books and holds its transaction, B's booking blocks on the day lock, A commits,
+B is refused with "no table left", and exactly one booking exists.
+
+**Retention (ADR-008).** pg_cron `anonymise-reservations` (03:30 UTC daily) clears name, phone,
+email, notes and the token hash 2 days after the booking date and sets `anonymised_at`; the row
+stays for history.
+
+**Seed (demo).** `seed.sql` adds 20 tables: 15 online (5 × 2 seats, 10 × 4) and 5 walk-in.
+Seats are an example until the client confirms them.
