@@ -19,7 +19,7 @@ select table_privs_are('public', 'tables', 'anon', array[]::text[], 'anon has no
 select table_privs_are('public', 'slot_availability', 'anon', array['SELECT'], 'anon may only read slot_availability');
 select table_privs_are('public', 'reservations', 'authenticated', array['SELECT'], 'staff only read reservations directly');
 select function_privs_are('public', 'create_reservation',
-  array['timestamp with time zone', 'smallint', 'text', 'text', 'boolean', 'text', 'text'],
+  array['timestamp with time zone', 'smallint', 'text', 'text', 'boolean', 'text', 'text', 'text'],
   'anon', array['EXECUTE'], 'anon may call create_reservation');
 select function_privs_are('private', 'book_table',
   array['timestamp with time zone', 'smallint', 'text', 'text', 'reservation_source', 'timestamp with time zone', 'boolean', 'text', 'text'],

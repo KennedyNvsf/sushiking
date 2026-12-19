@@ -181,9 +181,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_reservation":
-{ Args: { "p_arrival": string,"p_consent": boolean,"p_email"?: string,"p_name": string,"p_notes"?: string,"p_party": number,"p_phone": string }; Returns: {
+            "cancel_reservation":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"create_reservation":
+{ Args: { "p_arrival": string,"p_client_key": string,"p_consent": boolean,"p_email"?: string,"p_name": string,"p_notes"?: string,"p_party": number,"p_phone": string }; Returns: {
               "code": string,"manage_token": string,"reservation_id": string
+            }[]
+                           },
+"reservation_by_token":
+{ Args: { "p_token": string }; Returns: {
+              "arrival_at": string,"cancellable": boolean,"code": string,"first_name": string,"party_size": number,"status": Database["public"]["Enums"]["reservation_status"]
             }[]
                            },
 "submit_contact_message":
