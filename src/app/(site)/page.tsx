@@ -24,12 +24,10 @@ export default function HomePage() {
       <Precos />
       <FeitoNaHora />
       <Cardapio />
-      {/* Pinned together on desktop: the O salão sequence hands the emblem to Reservar's ring. */}
-      <div id="home-salao-reservar" className="relative">
-        <Salao />
-        <Reservar />
-        <SalaoSequenceLoader />
-      </div>
+      {/* Desktop: the sequence replaces the static O salão section in place. */}
+      <Salao />
+      <SalaoSequenceLoader />
+      <Reservar />
       <PecaNaMesa />
       <Takeaway />
       <Horario />

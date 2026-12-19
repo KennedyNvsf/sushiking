@@ -47,13 +47,10 @@ export const home = {
     overline: 'O cardápio',
     title: 'Conheça o nosso cardápio.',
     leadDesktop:
-      'Quase tudo está incluído no rodízio. Os pratos com € pagam-se à parte. Passe as páginas ou escolha uma categoria.',
+      'Quase tudo está incluído no rodízio. Os pratos com € pagam-se à parte. Escolha uma categoria.',
     leadMobile: 'Quase tudo está incluído no rodízio. Os pratos com € pagam-se à parte.',
     link: { label: 'Ver o cardápio', href: '/cardapio' },
     indexLabel: 'Categorias do cardápio',
-    progressHint: 'Role para folhear',
-    // The booklet cover (Figma 40:496): emblem, wordmark and the printed index.
-    cover: { label: 'Cardápio · Rodízio' },
     footer: 'Sushi King · Cardápio',
     // One page per category (storyboard 40:489). Dishes follow the menu seed (#6): examples until
     // the client sends the real menu. Photos are provisional (docs/guides/images.md).

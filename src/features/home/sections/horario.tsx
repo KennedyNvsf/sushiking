@@ -6,6 +6,7 @@ import { home } from '@/content/home'
 import { directionsUrl, formatHours, restaurant } from '@/content/restaurant'
 
 import { RiseText } from '../reveal/rise-text'
+import { stagger } from '../reveal/stagger'
 
 /**
  * Horário e localização · Figma 37:535 (desktop) / 24:279 (mobile). The map panel waits for the
@@ -24,7 +25,9 @@ export function Horario() {
     >
       <div className="mx-auto flex max-w-320 flex-col gap-4 lg:grid lg:grid-cols-[600fr_584fr] lg:items-center lg:gap-12 wide:gap-24">
         <div className="flex flex-col">
-          <p className="text-overline text-brand-gold-text">{t.overline}</p>
+          <p className="reveal-left text-overline text-brand-gold-text" style={stagger(0)}>
+            {t.overline}
+          </p>
           <h2
             id="home-horario-title"
             className="mt-3.5 font-serif text-mobile-h1 text-fg lg:mt-6 lg:text-h1"
@@ -32,7 +35,7 @@ export function Horario() {
             {/* Each word is its own inline block, so "conhecer-nos." never breaks at the hyphen. */}
             <RiseText lines={[t.title]} />
           </h2>
-          <DividerList className="mt-8 lg:mt-12">
+          <DividerList className="reveal-list-left mt-8 lg:mt-12" style={stagger(1)}>
             <DividerRow label={t.labels.lunch}>{formatHours(restaurant.hours.lunch)}</DividerRow>
             <DividerRow label={t.labels.dinner}>{formatHours(restaurant.hours.dinner)}</DividerRow>
             <DividerRow label={t.labels.address}>
@@ -44,7 +47,10 @@ export function Horario() {
               {restaurant.phone.display} · {restaurant.instagram.handle}
             </DividerRow>
           </DividerList>
-          <div className="relative mt-6 h-60 w-full overflow-hidden rounded-md lg:hidden">
+          <div
+            className="reveal-up relative mt-6 h-60 w-full overflow-hidden rounded-md lg:hidden"
+            style={stagger(3)}
+          >
             <Image
               src="/images/home/horario-entrada.jpg"
               alt={t.entranceAlt}
@@ -53,7 +59,7 @@ export function Horario() {
               className="object-cover"
             />
           </div>
-          <div className="mt-6 flex flex-wrap gap-10 lg:mt-8">
+          <div className="reveal-left mt-6 flex flex-wrap gap-10 lg:mt-8" style={stagger(5)}>
             <TextLink href={directionsUrl} outbound target="_blank">
               {t.directions}
             </TextLink>
@@ -61,9 +67,14 @@ export function Horario() {
               {t.call}
             </TextLink>
           </div>
-          <p className="mt-5 text-caption text-fg-muted">{t.closingDays}</p>
+          <p className="reveal-left mt-5 text-caption text-fg-muted" style={stagger(6)}>
+            {t.closingDays}
+          </p>
         </div>
-        <div className="hidden aspect-[584/697] w-full items-center justify-center border border-border-subtle bg-surface p-8 text-center lg:flex">
+        <div
+          style={stagger(2)}
+          className="reveal-right hidden aspect-[584/697] w-full items-center justify-center border border-border-subtle bg-surface p-8 text-center lg:flex"
+        >
           <p className="text-caption text-fg-muted">
             {t.mapPlaceholder}
             <br />

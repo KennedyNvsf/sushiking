@@ -84,36 +84,3 @@ export function PhotoPage({
     </figure>
   )
 }
-
-/** The closed booklet: the restaurant's own dark menu cover with emblem, wordmark and printed index. */
-export function CoverPage({ className }: { className?: string }) {
-  return (
-    <div data-section="dark" className={cn('relative h-full bg-ink-900!', className)}>
-      <Image
-        src="/brand/lockup-emblem.svg"
-        alt=""
-        width={96}
-        height={110}
-        className="absolute top-24 left-37 h-27.5 w-24"
-      />
-      <Image
-        src="/brand/lockup-wordmark.svg"
-        alt=""
-        width={200}
-        height={46}
-        className="absolute top-57.5 left-24 h-11.5 w-50"
-      />
-      <p className="absolute inset-x-0 top-75 text-center text-overline text-brand-gold-text">
-        {t.cover.label}
-      </p>
-      <div className="absolute inset-x-10 top-87.5 h-px bg-border-subtle" />
-      <ol className="absolute top-94 left-10 grid grid-cols-[170px_1fr] gap-y-3.5 text-overline text-brand-gold-text">
-        {PAGES.map((page, index) => (
-          <li key={page.slug}>
-            {pageNumber(index)} {page.name.toUpperCase()}
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}

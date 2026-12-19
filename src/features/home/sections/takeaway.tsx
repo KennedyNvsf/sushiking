@@ -7,6 +7,7 @@ import { restaurant } from '@/content/restaurant'
 import { shell } from '@/content/shell'
 import { cn } from '@/lib/cn'
 
+import { stagger } from '../reveal/stagger'
 import { DeliveryLoop } from '../takeaway/delivery-loop'
 
 /**
@@ -85,25 +86,32 @@ function Row({
 export function Takeaway() {
   return (
     <section
+      data-reveal
       aria-labelledby="home-takeaway-title"
       className="px-6 py-22 md:px-12 lg:px-20 lg:py-24 wide:py-23.5"
     >
       <div className="mx-auto flex max-w-320 flex-col gap-6 lg:grid lg:grid-cols-[480fr_720fr] lg:items-center lg:gap-12 wide:gap-24">
         <div className="flex flex-col gap-6">
-          <p className="text-overline text-brand-gold-text">{t.overline}</p>
+          <p className="reveal-left text-overline text-brand-gold-text" style={stagger(0)}>
+            {t.overline}
+          </p>
           <h2
             id="home-takeaway-title"
-            className="font-serif text-mobile-h1 text-fg lg:text-h1 wide:text-display-l"
+            style={stagger(1)}
+            className="reveal-left font-serif text-mobile-h1 text-fg lg:text-h1 wide:text-display-l"
           >
             {t.title[0]}
             <br />
             {t.title[1]}
           </h2>
-          <p className="max-w-105 text-fg-muted text-body-m lg:text-body-l">
+          <p
+            className="reveal-left max-w-105 text-fg-muted text-body-m lg:text-body-l"
+            style={stagger(2)}
+          >
             <span className="lg:hidden">{t.leadMobile}</span>
             <span className="hidden lg:inline">{t.leadDesktop}</span>
           </p>
-          <ul className="order-last mt-2 lg:order-none lg:mt-6">
+          <ul className="reveal-list-left order-last mt-2 lg:order-none lg:mt-6" style={stagger(3)}>
             {delivery.map((link) => (
               <li key={link.label}>
                 <Row
@@ -138,21 +146,23 @@ export function Takeaway() {
             </li>
           </ul>
         </div>
-        <DeliveryLoop label={t.illustrationAlt}>
-          <Part src="house" />
-          <Part src="ground" />
-          <Part src="receiving-person" />
-          {/* Everything that rides: one group so it enters and leaves together. */}
-          <div className="rider-group absolute inset-0">
-            <div className="rider-bob absolute inset-0">
-              <Part src="scooter-wheels" />
-              <Part src="scooter" />
-              <Part src="rider" />
-              <Part src="rack-food-bag" className="rack-bag" />
+        <div className="reveal-right" style={stagger(1)}>
+          <DeliveryLoop label={t.illustrationAlt}>
+            <Part src="house" />
+            <Part src="ground" />
+            <Part src="receiving-person" />
+            {/* Everything that rides: one group so it enters and leaves together. */}
+            <div className="rider-group absolute inset-0">
+              <div className="rider-bob absolute inset-0">
+                <Part src="scooter-wheels" />
+                <Part src="scooter" />
+                <Part src="rider" />
+                <Part src="rack-food-bag" className="rack-bag" />
+              </div>
             </div>
-          </div>
-          <Part src="handover-food-bag" className="handover-bag" />
-        </DeliveryLoop>
+            <Part src="handover-food-bag" className="handover-bag" />
+          </DeliveryLoop>
+        </div>
       </div>
     </section>
   )

@@ -12,8 +12,8 @@ import { DESKTOP_MOTION, MOTION_OK, useMedia } from '../motion/use-media'
 
 /**
  * Feito na hora · Figma 35:455 (desktop) / 41:598 (mobile) · motion-spec §3 row 3.
- * Desktop: the section pins for ~1.2 viewports and scroll moves the wipe from Cru to Braseado
- * (clip-path on the seared layer; the gold line is the wipe edge), with the rail filling
+ * Desktop: the section pins for ~1.2 viewports and scroll moves the wipe left to right, from Cru to
+ * Braseado (clip-path on the seared layer; the gold line is the wipe edge), with the rail filling
  * Cru → Maçarico → Braseado. Scrolling up un-sears the plate. Phones: the same wipe, scrubbed while
  * the photo crosses the screen, without a pin. Server render and no-JS: the drawn frame (56 % / 50 %).
  * Reduced motion: the seared photo with the raw one beside it.
@@ -57,8 +57,10 @@ function Stage({
     return desktop ? segment(pinnedProgress.get(), 0.08, 0.92) : segment(passing.get(), 0.3, 0.65)
   })
   // Before hydration motionOk is false and the drawn frame shows: 56 % desktop, 50 % phones (CSS).
-  const edge = useTransform(seared, (value) => (1 - value) * 100)
-  const clipPath = useMotionTemplate`inset(0 0 0 ${edge}%)`
+  // The wipe travels left to right (lead, 19 Dec): the seared photo grows from the left edge.
+  const edge = useTransform(seared, (value) => value * 100)
+  const rightInset = useTransform(seared, (value) => (1 - value) * 100)
+  const clipPath = useMotionTemplate`inset(0 ${rightInset}% 0 0)`
   const left = useMotionTemplate`${edge}%`
   const railScale = useTransform(() => (motionOk ? seared.get() : 250 / 440))
 
@@ -141,9 +143,10 @@ function Stage({
             className="absolute inset-y-0 left-(--split) w-0.5 -translate-x-1/2 bg-brand-gold"
             style={motionOk ? { left } : undefined}
           />
+          {/* With the wipe, the seared side is on the left; the drawn frame keeps Cru on the left. */}
           <figcaption className="absolute inset-x-4 bottom-6 flex justify-between text-overline text-fg lg:inset-x-5">
-            <span>{t.rawLabel}</span>
-            <span>{t.searedLabel}</span>
+            <span>{motionOk ? t.searedLabel : t.rawLabel}</span>
+            <span>{motionOk ? t.rawLabel : t.searedLabel}</span>
           </figcaption>
         </figure>
       )}

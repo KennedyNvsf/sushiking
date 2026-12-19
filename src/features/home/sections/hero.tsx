@@ -9,6 +9,7 @@ import { formatPrice } from '@/features/cardapio/menu'
 
 import { HeroIntro } from '../hero-intro'
 import { RiseText } from '../reveal/rise-text'
+import { stagger } from '../reveal/stagger'
 import { TodayStatus } from '../today-status'
 
 /**
@@ -87,12 +88,16 @@ export function Hero() {
       />
 
       <div className="relative mx-auto flex max-w-360 flex-col gap-5 px-6 pt-98.5 pb-10 lg:min-h-225 lg:gap-7 lg:px-20 lg:pt-57.5 lg:pb-20">
-        <p className="text-overline text-brand-gold-text">{t.overline}</p>
+        <p className="hero-fade text-overline text-brand-gold-text" style={stagger(0)}>
+          {t.overline}
+        </p>
         <h1 id="home-hero-title" className="text-mobile-hero text-fg lg:text-display-hero">
           <RiseText lines={t.headline} />
         </h1>
-        <p className="max-w-110 text-fg-muted text-body-l">{t.lead}</p>
-        <div className="flex flex-wrap items-center gap-3 lg:gap-5">
+        <p className="hero-fade max-w-110 text-fg-muted text-body-l" style={stagger(4)}>
+          {t.lead}
+        </p>
+        <div className="hero-fade flex flex-wrap items-center gap-3 lg:gap-5" style={stagger(5)}>
           <Button asChild>
             <Link href={t.primary.href}>{t.primary.label}</Link>
           </Button>
@@ -119,7 +124,10 @@ export function Hero() {
             </span>
           </RailItem>
         </dl>
-        <p className="absolute right-20 bottom-16 hidden items-center gap-3 text-caption text-fg-muted lg:flex">
+        <p
+          className="hero-fade absolute right-20 bottom-16 hidden items-center gap-3 text-caption text-fg-muted lg:flex"
+          style={stagger(9)}
+        >
           <span aria-hidden="true" className="h-px w-8 bg-brand-gold" />
           {t.caption}
         </p>

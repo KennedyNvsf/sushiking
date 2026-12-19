@@ -33,12 +33,5 @@ export function SalaoSequenceLoader() {
     () => false,
   )
   if (!desktop || saveData) return null
-  return (
-    <SalaoSequence
-      wrapperId="home-salao-reservar"
-      staticId="home-salao"
-      reservarId="home-reservar"
-      ringId="home-reservar-ring"
-    />
-  )
+  return <SalaoSequence staticId="home-salao" />
 }
