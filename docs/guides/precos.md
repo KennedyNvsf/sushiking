@@ -7,9 +7,9 @@ prerenders it (`○ /precos`).
 src/app/(site)/precos/page.tsx          metadata + the two sections
 src/features/precos/precos-intro.tsx    "Um preço, à vontade.": prices, actions, video
 src/features/precos/rodizio-video.tsx   the muted video with its pause control (client)
-src/features/precos/como-funciona.tsx   "Tudo à vontade, menos as bebidas.": photo grid + rules
+src/features/precos/como-funciona.tsx   "Tudo à vontade, menos as bebidas.": copy left, rules right
 src/content/precos.ts                   every string on the page
-public/images/precos/                   video, poster, photo grid (docs/guides/images.md)
+public/images/precos/                   video and poster (docs/guides/images.md)
 ```
 
 ## One source of truth for prices
@@ -39,11 +39,11 @@ track** (so it can never play with sound), `faststart`, 3.6 MB.
 
 The site-wide reveals (`src/components/reveal/`, see `docs/guides/home.md`): the intro copy slides
 in from the left with the prices and actions staggered, the video from the right; in Como funciona
-the photo fades in and the copy comes from the right with the rules staggered. Reduced motion shows
+the copy comes from the left and the rules rise in a stagger (no photo since #40). Reduced motion shows
 everything in place. `RevealObserver` and `reveal.css` now live in the site layout, so every page
 can use `data-reveal`, and the observer re-scans on each route change.
 
 ## Phones
 
 The same content stacks (Figma 118:851): prices without the hours, a full-width "Reservar mesa",
-the video at 342 × 420, then the photo grid before the Como funciona copy.
+the video (342 × 420 on phones, 4:3 on tablets), then the Como funciona copy and its rules.

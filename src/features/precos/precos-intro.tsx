@@ -101,7 +101,7 @@ export function PrecosIntro() {
           </p>
         </div>
         <div className="reveal-right mt-8 lg:mt-0" style={stagger(2)}>
-          <RodizioVideo className="aspect-[342/420] w-full md:max-w-150 lg:aspect-[584/697] lg:max-w-none" />
+          <RodizioVideo className="aspect-[342/420] w-full md:aspect-[4/3] lg:aspect-[584/697]" />
         </div>
       </div>
     </section>
