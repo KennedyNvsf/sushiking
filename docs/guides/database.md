@@ -158,3 +158,19 @@ stays for history.
 
 **Seed (demo).** `seed.sql` adds 20 tables: 15 online (5 × 2 seats, 10 × 4) and 5 walk-in.
 Seats are an example until the client confirms them.
+
+### Booking actions (ticket #9)
+
+Migration `20261221120000_booking_actions.sql`, tests `040_booking_actions.test.sql`. See
+[reservar.md](reservar.md) for the app side.
+
+- `create_reservation` now takes `p_client_key` and enforces rate limits before booking
+  (`P0429`): 5 per client per 10 minutes, 3 per phone per day (the phone is hashed into the
+  key), 60 per hour in total.
+- `reservation_by_token(token)` and `cancel_reservation(token)` (anon): read and cancel through
+  the manage link; `private.cancel_by_token(token, p_now)` holds the logic and the clock.
+  Errors: `P0404` unknown link, `22023` not cancellable.
+- `private.mark_no_shows(p_now)`, every minute (pg_cron `mark-no-shows`).
+- `private.refresh_slot_availability` now updates only changed rows (one statement: delete
+  rows that are no longer slots, upsert the rest where values differ), and
+  `slot_availability` is in the `supabase_realtime` publication.
