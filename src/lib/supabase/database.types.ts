@@ -191,7 +191,7 @@ isOneToOne: false
                            },
 "reservation_by_token":
 { Args: { "p_token": string }; Returns: {
-              "arrival_at": string,"cancellable": boolean,"code": string,"first_name": string,"party_size": number,"status": Database["public"]["Enums"]["reservation_status"]
+              "arrival_at": string,"cancellable": boolean,"code": string,"first_name": string,"party_size": number,"status": Database["public"]['Enums']["reservation_status"]
             }[]
                            },
 "submit_contact_message":
