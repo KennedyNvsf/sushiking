@@ -39,3 +39,13 @@ from (values
   ('bebidas', 'Cerveja Asahi', '33 cl', 'bebida', 0, 3)
 ) as i (category_slug, name, description, type, price_cents, position)
 join public.menu_categories c on c.slug = i.category_slug;
+
+-- Tables (#8): 20 tables, 15 bookable online and 5 kept for walk-ins (decisions log 11 Dec).
+-- Seats are an example until the client confirms them (spec §9 Q2): 2- and 4-seat tables online,
+-- the walk-in tables include the 6-seat corner.
+insert into public.tables (label, seats, is_bookable, position)
+select 'Mesa ' || n,
+       case when n <= 5 then 2 when n <= 15 then 4 when n = 20 then 6 else 4 end,
+       n <= 15,
+       n
+from generate_series(1, 20) as n;
