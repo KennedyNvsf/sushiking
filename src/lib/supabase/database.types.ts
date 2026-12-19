@@ -92,12 +92,11 @@ isOneToOne: false
           }
           Functions: {
             "submit_contact_message":
-{ Args: { "p_client_key": string,"p_consent": boolean,"p_email"?: string,"p_event_date"?: string,"p_message": string,"p_name": string,"p_party_size"?: number,"p_phone": string,"p_subject": Database["public"]["Enums"]["contact_subject"] }; Returns: string
+{ Args: { "p_client_key": string,"p_consent": boolean,"p_email"?: string,"p_event_date"?: string,"p_message": string,"p_name": string,"p_party_size"?: number,"p_phone": string,"p_subject": Database["public"]['Enums']["contact_subject"] }; Returns: string
                            }
           }
           Enums: {
-            "contact_subject": "grupo"|"evento"|"outro",
-"menu_item_type": "incluido"|"extra"|"bebida"
+            "contact_subject": "grupo"|"evento"|"outro","menu_item_type": "incluido"|"extra"|"bebida"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -217,8 +216,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "contact_subject": ["grupo", "evento", "outro"],
-"menu_item_type": ["incluido", "extra", "bebida"]
+            "contact_subject": ["grupo", "evento", "outro"],"menu_item_type": ["incluido", "extra", "bebida"]
           }
         }
 } as const
