@@ -65,9 +65,9 @@ test.describe('mobile menu', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Tab order is checked in chromium')
     await page.goto('/')
-    const trigger = page.getByRole('button', { name: 'Menu' })
+    const trigger = page.getByRole('button', { name: 'Menu', exact: true })
     await trigger.click()
-    const dialog = page.getByRole('dialog', { name: 'Menu' })
+    const dialog = page.getByRole('dialog', { name: 'Menu', exact: true })
     await expect(dialog).toBeVisible()
 
     for (let index = 0; index < 12; index += 1) {
@@ -84,9 +84,9 @@ test.describe('mobile menu', () => {
   test('with reduced motion the menu does not slide', async ({ page }, testInfo) => {
     test.skip(testInfo.project.use.reducedMotion !== 'reduce', 'reduced-motion project only')
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu' }).click()
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
     const transform = await page
-      .getByRole('dialog', { name: 'Menu' })
+      .getByRole('dialog', { name: 'Menu', exact: true })
       .evaluate((element) => getComputedStyle(element).transform)
     expect(transform).toBe('none')
   })
@@ -94,9 +94,12 @@ test.describe('mobile menu', () => {
   test('the Fechar button closes the menu', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'one engine is enough')
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu' }).click()
-    await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Fechar' }).click()
-    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden()
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: 'Menu', exact: true })
+      .getByRole('button', { name: 'Fechar' })
+      .click()
+    await expect(page.getByRole('dialog', { name: 'Menu', exact: true })).toBeHidden()
   })
 })
 
