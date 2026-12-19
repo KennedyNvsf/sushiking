@@ -456,7 +456,7 @@ function Category({
                     : { duration: 0.45, ease: EASE_OUT, delay: 0.08 },
                 },
               }}
-              className="relative mt-6 aspect-[342/240] w-full overflow-hidden bg-surface md:aspect-[16/9] lg:aspect-auto lg:h-90 pin:h-[min(360px,30dvh)]"
+              className="relative mt-6 aspect-[342/240] w-full overflow-hidden bg-surface md:hidden lg:block lg:aspect-auto lg:h-90 pin:h-[min(360px,30dvh)]"
             >
               <Image
                 src={photo.src}
@@ -469,7 +469,9 @@ function Category({
             </motion.div>
           )}
 
-          <ul className={cn('border-b border-border-subtle', photo ? 'mt-2' : 'mt-6')}>
+          <ul
+            className={cn('border-b border-border-subtle', photo ? 'mt-2 md:mt-6 lg:mt-2' : 'mt-6')}
+          >
             {category.items.map((item, i) => (
               <motion.li
                 key={item.id}
