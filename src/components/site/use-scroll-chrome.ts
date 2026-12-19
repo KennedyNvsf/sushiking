@@ -6,6 +6,11 @@ import { useEffect, useState } from 'react'
 
 /** Marks a page's dark hero: `<section data-nav-hero data-section="dark">` (ticket #4). */
 export const HERO_SELECTOR = '[data-nav-hero]'
+/**
+ * Routes whose page opens on a dark hero. Until the observer reports, the header assumes this, so the
+ * server HTML and the first paint already show the transparent header (no solid → clear flash).
+ */
+const HERO_ROUTES = new Set(['/'])
 /** Below this scroll position the header never hides. */
 const HIDE_AFTER_PX = 120
 
@@ -48,6 +53,15 @@ export function useScrollChrome(): ScrollChrome {
     }
   }, [pathname])
 
+  // Signals that the shell is hydrated and listening (e2e waits for it before scrolling: a scroll
+  // before hydration is only seen from the next scroll on).
+  useEffect(() => {
+    document.documentElement.dataset.shellReady = ''
+    return () => {
+      delete document.documentElement.dataset.shellReady
+    }
+  }, [])
+
   useEffect(() => {
     if (reduceMotion) return
     let lastY = window.scrollY
@@ -75,7 +89,7 @@ export function useScrollChrome(): ScrollChrome {
     }
   }, [reduceMotion])
 
-  const heroInView = hero?.pathname === pathname && hero.inView
+  const heroInView = hero?.pathname === pathname ? hero.inView : HERO_ROUTES.has(pathname)
   return {
     overHero: heroInView,
     pastHero: !heroInView,

@@ -1,27 +1,66 @@
+'use client'
+
+import { useInView, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
 import { home } from '@/content/home'
 import { cn } from '@/lib/cn'
 
 import { PhoneMock } from '../illustrations/phone-mock'
 
 /**
- * Peça na mesa · Figma 37:443 (desktop) / 41:666 (mobile). Static: step 02 active as drawn. The
- * pinned, scroll-advanced steps are motion-spec §3 row 7 (#18). On phones the illustration shows at
- * 82 % (Figma 41:679).
+ * Peça na mesa · Figma 37:443 (desktop) / 41:666 (mobile). While the section is in view, the four
+ * steps play on a loop (lead, 19 Dec: a loop, not scroll-driven): the active row turns ink and the
+ * phone swaps screens (crossfade + 8 px rise, 240 ms). The rows are buttons; tapping one jumps the
+ * loop there. Paused off screen and in a hidden tab. Reduced motion: no loop, step 02 as drawn,
+ * rows still switch the phone. Phones show the phone alone at 82 % (Figma 41:679).
  */
 const t = home.pecaNaMesa
+const STEPS = t.steps.length
+const STEP_MS = 2600
+
+const subscribeVisibility = (onChange: () => void) => {
+  document.addEventListener('visibilitychange', onChange)
+  return () => {
+    document.removeEventListener('visibilitychange', onChange)
+  }
+}
 
 export function PecaNaMesa() {
+  const section = useRef<HTMLElement>(null)
+  const inView = useInView(section, { amount: 0.4 })
+  const reduced = useReducedMotion()
+  const visible = useSyncExternalStore(
+    subscribeVisibility,
+    () => document.visibilityState === 'visible',
+    () => false,
+  )
+  const [step, setStep] = useState<number>(t.activeStep)
+  // Bumped on every tap so the timer restarts from the chosen step.
+  const [cycle, setCycle] = useState(0)
+
+  useEffect(() => {
+    if (!inView || reduced || !visible) return
+    const timer = window.setTimeout(() => {
+      setStep((current) => (current + 1) % STEPS)
+    }, STEP_MS)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [inView, reduced, visible, step, cycle])
+
   return (
     <section
+      ref={section}
       aria-labelledby="home-peca-title"
       className="px-6 py-22 md:px-12 lg:px-20 lg:py-24 wide:py-25"
     >
-      <div className="mx-auto flex max-w-320 flex-col-reverse gap-6 lg:grid lg:grid-cols-[640fr_560fr] lg:items-center lg:gap-12 wide:gap-24">
+      <div className="mx-auto flex w-full max-w-320 flex-col-reverse gap-6 lg:grid lg:grid-cols-[640fr_560fr] lg:items-center lg:gap-12 wide:gap-24">
         <div className="flex justify-center">
           <div className="h-143.5 lg:h-auto wide:hidden">
-            <PhoneMock variant="phone" className="origin-top scale-82 lg:scale-100" />
+            <PhoneMock variant="phone" step={step} className="origin-top scale-82 lg:scale-100" />
           </div>
-          <PhoneMock className="hidden wide:block" />
+          <PhoneMock step={step} className="hidden wide:block" />
         </div>
         <div className="flex flex-col gap-6">
           <p className="text-overline text-brand-gold-text">{t.overline}</p>
@@ -32,26 +71,43 @@ export function PecaNaMesa() {
           </h2>
           <p className="max-w-115 text-fg-muted text-body-m lg:text-body-l">{t.lead}</p>
           <ol className="mt-2 border-b border-border-subtle lg:mt-8">
-            {t.steps.map((step) => {
-              const active = step.number === t.activeStep
+            {t.steps.map((item, index) => {
+              const active = index === step
               return (
                 <li
-                  key={step.number}
+                  key={item.number}
                   aria-current={active ? 'step' : undefined}
-                  className={cn(
-                    'flex items-baseline gap-4 border-t border-border-subtle py-4 lg:py-5',
-                    active ? 'text-fg' : 'text-fg-muted',
-                  )}
+                  className="border-t border-border-subtle"
                 >
-                  <span
-                    className={cn('w-7 shrink-0 text-caption', active && 'text-brand-gold-text')}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(index)
+                      setCycle((value) => value + 1)
+                    }}
+                    className={cn(
+                      'flex w-full items-baseline gap-4 py-4 text-left transition-colors duration-(--dur-base) ease-out lg:py-5',
+                      active ? 'text-fg' : 'text-fg-muted hover:text-fg',
+                    )}
                   >
-                    {step.number}
-                  </span>
-                  <span className="text-h4">{step.title}</span>
-                  <span className={cn('text-overline', active && 'text-brand-gold-text')}>
-                    {step.tag}
-                  </span>
+                    <span
+                      className={cn(
+                        'w-7 shrink-0 text-caption transition-colors duration-(--dur-base) ease-out',
+                        active && 'text-brand-gold-text',
+                      )}
+                    >
+                      {item.number}
+                    </span>
+                    <span className="text-h4">{item.title}</span>
+                    <span
+                      className={cn(
+                        'text-overline transition-colors duration-(--dur-base) ease-out',
+                        active && 'text-brand-gold-text',
+                      )}
+                    >
+                      {item.tag}
+                    </span>
+                  </button>
                 </li>
               )
             })}

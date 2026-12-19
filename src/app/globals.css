@@ -83,12 +83,6 @@ html {
   }
 }
 
-/* Motion durations the spec names but tokens.css lacks: the Preços photo unveil (motion-spec §3
- * row 2, 900 ms). */
-:root {
-  --dur-unveil: 900ms;
-}
-
 /* Figma's desktop frames are 1440 wide (CLAUDE.md breakpoints 390 / 768 / 1024 / 1440). Editorial
  * splits that need the full 1440 use `wide:`; below it they stack. */
 @theme {

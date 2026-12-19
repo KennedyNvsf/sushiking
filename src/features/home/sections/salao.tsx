@@ -13,6 +13,7 @@ const railFill: CSSProperties = { width: `${(17.6 / 440) * 100}%` }
 export function Salao() {
   return (
     <section
+      id="home-salao"
       data-section="dark"
       aria-labelledby="home-salao-title"
       className="hidden px-20 py-24 lg:block wide:py-36"

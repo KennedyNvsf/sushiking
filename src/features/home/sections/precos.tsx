@@ -6,9 +6,11 @@ import { home } from '@/content/home'
 import { prices } from '@/content/prices'
 import { formatHours, restaurant } from '@/content/restaurant'
 
+import { stagger } from '../reveal/stagger'
+
 /**
- * Preços · Figma 35:427 (desktop) / 24:172 (mobile). Reveal: the table photo unveils bottom to top
- * (900 ms); prices and text are shown at once (motion-spec §3 row 2: facts never wait).
+ * Preços · Figma 35:427 (desktop) / 24:172 (mobile). Reveal (lead, 19 Dec): the photo fades in and the
+ * right column slides in from the right, staggered.
  */
 const t = home.precos
 
@@ -20,7 +22,7 @@ export function Precos() {
       className="px-6 pt-22 pb-6 md:px-12 lg:px-20 lg:py-24 wide:py-36"
     >
       <div className="mx-auto flex max-w-320 flex-col gap-7 lg:grid lg:grid-cols-[560fr_624fr] lg:items-center lg:gap-12 wide:gap-24">
-        <div className="reveal-unveil relative order-3 aspect-[7/8] w-full md:max-w-150 lg:order-none lg:max-w-none">
+        <div className="reveal-fade-in relative order-3 aspect-[7/8] w-full md:max-w-150 lg:order-none lg:max-w-none">
           <Image
             src="/images/home/precos-mesa-cerejeira.jpg"
             alt={t.photoAlt}
@@ -30,18 +32,27 @@ export function Precos() {
           />
         </div>
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
-          <div className="order-1 flex flex-col gap-3.5 lg:order-none lg:gap-7">
+          <div
+            className="reveal-right order-1 flex flex-col gap-3.5 lg:order-none lg:gap-7"
+            style={stagger(1)}
+          >
             <MaskIcon src="/ui/ring.svg" className="size-6 text-brand-gold lg:size-7" />
             <p className="text-overline text-brand-gold-text">{t.overline}</p>
             <h2 id="home-precos-title" className="font-serif text-mobile-h1 text-fg lg:text-h1">
               {t.title}
             </h2>
           </div>
-          <p className="order-2 max-w-130 text-fg-muted text-body-m lg:order-none lg:text-body-l">
+          <p
+            style={stagger(2)}
+            className="reveal-right order-2 max-w-130 text-fg-muted text-body-m lg:order-none lg:text-body-l"
+          >
             <span className="lg:hidden">{t.leadMobile}</span>
             <span className="hidden lg:inline">{t.leadDesktop}</span>
           </p>
-          <div className="order-4 grid gap-7 md:max-w-150 lg:order-none lg:max-w-none lg:gap-5 wide:grid-cols-2">
+          <div
+            style={stagger(3)}
+            className="reveal-right order-4 grid gap-7 md:max-w-150 lg:order-none lg:max-w-none lg:gap-5 wide:grid-cols-2"
+          >
             <PriceCard
               label={`${home.hero.rail.lunch} · ${formatHours(restaurant.hours.lunch)}`}
               priceCents={prices.lunchCents}
@@ -55,7 +66,7 @@ export function Precos() {
               note={t.cardNote}
             />
           </div>
-          <dl className="hidden gap-8 xl:flex">
+          <dl className="reveal-right hidden gap-8 xl:flex" style={stagger(4)}>
             {[t.included, t.extra].map((row) => (
               <div key={row.label} className="flex max-w-65 flex-1 flex-col gap-1">
                 <dt className="text-overline text-fg-muted">{row.label}</dt>

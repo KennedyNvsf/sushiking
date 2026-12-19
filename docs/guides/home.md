@@ -41,39 +41,37 @@ mesa scene with table tent and toast (below it, the phone alone), and the two pr
 side. Vertical padding reaches the Figma values at 1440 (`wide:py-*`). Tech-debt #27 asks design
 for 768/1024 frames.
 
-## Reveals (motion-spec §3)
+## Motion (motion-spec §3–§4c, revised by the lead on 19 Dec)
 
-`src/features/home/reveal/`: CSS does the animating; one small client component decides when.
-
-| Section  | Reveal                                                                                         | Trigger                               |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Hero     | Photo fades up from black, headline rises word by word (700 ms, 60 ms stagger), info rail last | On load, CSS only (`data-hero-intro`) |
-| Preços   | Photo unveils bottom to top (`clip-path`, 900 ms); text and prices shown at once               | In view                               |
-| Reservar | Gold ring draws (700 ms), heading rises word by word, panel fades up 8 px (240 ms)             | In view                               |
-| Horário  | Heading rises word by word                                                                     | In view                               |
+| Section       | Motion                                                                                                                                                                                                                                                | Trigger         | Code                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------- |
+| Hero          | Once per session the emblem's ring draws and the emblem flies into the header logo (≤ 1.4 s, skippable). On load: photo fades up, overline, lead, buttons and caption fade and rise in a stagger, the headline rises word by word, the info rail last | Load            | `hero-intro.tsx`, `reveal.css` (`hero-fade`)                |
+| Preços        | Photo fades in; the right column slides in from the right, staggered                                                                                                                                                                                  | In view         | `reveal-fade-in`, `reveal-right`                            |
+| Feito na hora | Pinned ~1.2 screens on desktop; the wipe travels left to right from Cru to Braseado, the rail fills. Phones scrub without a pin                                                                                                                       | Scroll          | `sections/feito-na-hora.tsx`                                |
+| O cardápio    | The menu is open on 01; the index (or ← →) fades to another page, scrolling never does. The index slides in from the left, staggered, the menu from the right. Below 1024: carousel with chips                                                        | In view + click | `sections/cardapio.tsx`, `cardapio/`                        |
+| O salão       | Desktop, GSAP: pinned ~2.6 screens; the 156-frame walk ends on the wall, then inside its panel the labels fade, the panel whitens and the vector lockup takes over the painted sign                                                                   | Scroll          | `src/features/salao/` (ADR-007)                             |
+| Reservar      | Ring draws, heading rises word by word, intro slides in from the left, the panel from the right with its rows staggered                                                                                                                               | In view         | `sections/reservar.tsx`                                     |
+| Peça na mesa  | The four steps loop (2.6 s each) while the section is in view: active row turns ink, the phone swaps screens. Tapping a row jumps there. Paused off screen and in hidden tabs                                                                         | In view         | `sections/peca-na-mesa.tsx`, `illustrations/phone-mock.tsx` |
+| Takeaway      | Copy and delivery rows slide in from the left, the illustration from the right; the 7 s delivery loop plays while visible                                                                                                                             | In view         | `takeaway/`                                                 |
+| Horário       | Heading rises; rows, links and note slide in from the left, the map from the right                                                                                                                                                                    | In view         | `sections/horario.tsx`                                      |
 
 How it fits together:
 
-- **`RiseText`** (server) splits a heading into words, each in a clip mask (`.rise-mask`) with its
-  stagger index as `--i`. Text rises out of the mask instead of fading, so it is never
-  half-transparent (no contrast failures mid-animation).
-- **`RevealObserver`** (client, rendered once on the page) marks every `[data-reveal]` section
-  `data-revealed` the first time it enters the viewport, and sets `html[data-reveal-ready]`.
-  Sections already on screen when it mounts are marked first, so nothing visible is hidden and
-  replayed.
-- **`reveal.css`** hides content only under `html[data-reveal-ready]` and
-  `prefers-reduced-motion: no-preference`. Without JavaScript, or if the script fails, or with
-  reduced motion, everything is simply shown (spec §8). A focused control inside a section that
-  has not revealed yet is shown anyway (`:focus-within`).
-- **`RevealRing`** is the section ring as inline SVG (`pathLength="1"`), so its stroke can draw.
-
-To reveal another section: add `data-reveal` to it, then `RiseText` for a heading,
-`reveal-unveil` for a photo, `reveal-fade` for a panel. Keep reveals `once` and only on
-`transform`, `opacity` and `clip-path`.
-
-Not here, on purpose (#18): the once-per-session ring-draw intro that hands the emblem to the
-header logo, the Feito na hora wipe, the booklet, the O salão walk and its handoff into Reservar,
-the Peça na mesa pinned steps, and the takeaway loop.
+- **Reveals** (`reveal/`): sections marked `data-reveal` get `data-revealed` once, when they enter the
+  viewport (`RevealObserver`). `reveal.css` hides content only after the observer has mounted
+  (`html[data-reveal-ready]`) and only without reduced motion, so the page is complete with
+  JavaScript off. Classes: `reveal-left`, `reveal-right`, `reveal-up`, `reveal-fade-in`, and
+  `reveal-list-left` / `reveal-list-up` for lists (each child staggers). `stagger(i)` orders them
+  80 ms apart. Headlines use `RiseText` (words rise out of a mask, never half-transparent).
+- **Pinned, scrubbed sections** use `Pinned` (Motion, `motion/pinned.tsx`): Feito na hora only now.
+  It pins only when `useMedia(DESKTOP_MOTION)` is true, which is false on the server, so the
+  prerendered HTML is the plain layout and `/` stays static.
+- **O salão** uses GSAP (ScrollTrigger pin and scrub), loaded with `next/dynamic` only at ≥ 1024 px
+  with motion allowed and no Save-Data. GSAP-animated elements must not carry Tailwind
+  `translate-*` / `scale-*` classes: those set separate CSS properties GSAP does not replace.
+- Only `transform`, `opacity` and `clip-path` animate (plus the 2 px blur at the lockup).
+- **Reduced motion:** no pins, no loops, no intro; the wipe shows raw and seared side by side,
+  O salão stays the static section, Peça na mesa stays on step 02 (rows still switch it).
 
 ## The "Hoje" line
 

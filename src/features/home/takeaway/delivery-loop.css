@@ -1,0 +1,97 @@
+/*
+ * Takeaway delivery loop (motion-spec §4c), 7 s, CSS only. Keyframe stops in seconds of the loop:
+ * 1.6 s = 22.86 %, 2.4 s = 34.29 %, 3.4 s = 48.57 %, 5.0 s = 71.43 %. Only transform and opacity.
+ * The scene's Figma parts are flattened (both wheels in one drawing, no separate door), so wheel
+ * spin, the door and the sticker glint wait for the grouped export (tech-debt).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .delivery-loop .rider-group {
+    animation: delivery-ride 7s infinite;
+  }
+
+  .delivery-loop .rider-bob {
+    animation: delivery-bob 0.4s ease-in-out infinite alternate;
+  }
+
+  .delivery-loop .rack-bag {
+    animation: delivery-rack-bag 7s infinite;
+  }
+
+  .delivery-loop .handover-bag {
+    animation: delivery-handover 7s infinite;
+  }
+
+  /* Off screen, the loop rests (DeliveryLoop toggles data-playing). */
+  .delivery-loop:not([data-playing]) :is(.rider-group, .rider-bob, .rack-bag, .handover-bag) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes delivery-ride {
+  0% {
+    transform: translateX(-80%);
+    animation-timing-function: var(--ease-out);
+  }
+  22.86%,
+  48.57% {
+    transform: translateX(0);
+    animation-timing-function: var(--ease-in-out);
+  }
+  71.43%,
+  100% {
+    transform: translateX(80%);
+  }
+}
+
+@keyframes delivery-bob {
+  to {
+    transform: translateY(2px);
+  }
+}
+
+/* The bag on the rack leaves it at the handover and is back for the next delivery. */
+@keyframes delivery-rack-bag {
+  0%,
+  22.86% {
+    opacity: 1;
+  }
+  24%,
+  99% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The handed-over bag: appears at the rider, arcs to the customer, is lifted, then goes inside. */
+@keyframes delivery-handover {
+  0%,
+  22.8% {
+    opacity: 0;
+    transform: translate(-70%, 10%);
+  }
+  22.86% {
+    opacity: 1;
+    transform: translate(-70%, 10%);
+    animation-timing-function: var(--ease-in-out);
+  }
+  28.5% {
+    transform: translate(-35%, -25%);
+    animation-timing-function: var(--ease-in-out);
+  }
+  34.29% {
+    transform: translate(0, 0);
+    animation-timing-function: var(--ease-out);
+  }
+  48.57%,
+  71.43% {
+    opacity: 1;
+    transform: translate(0, -12%);
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: translate(0, -12%);
+  }
+}

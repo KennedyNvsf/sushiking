@@ -11,6 +11,7 @@ import { PecaNaMesa } from '@/features/home/sections/peca-na-mesa'
 import { Precos } from '@/features/home/sections/precos'
 import { Reservar } from '@/features/home/sections/reservar'
 import { Salao } from '@/features/home/sections/salao'
+import { SalaoSequenceLoader } from '@/features/home/sections/salao-sequence-loader'
 import { Takeaway } from '@/features/home/sections/takeaway'
 
 export const metadata: Metadata = { title: home.meta.title }
@@ -23,7 +24,9 @@ export default function HomePage() {
       <Precos />
       <FeitoNaHora />
       <Cardapio />
+      {/* Desktop: the sequence replaces the static O salão section in place. */}
       <Salao />
+      <SalaoSequenceLoader />
       <Reservar />
       <PecaNaMesa />
       <Takeaway />

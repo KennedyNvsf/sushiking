@@ -46,53 +46,121 @@ export const home = {
   cardapio: {
     overline: 'O cardápio',
     title: 'Conheça o nosso cardápio.',
-    leadDesktop: 'Quase tudo está incluído no rodízio. Os pratos com € pagam-se à parte.',
+    leadDesktop:
+      'Quase tudo está incluído no rodízio. Os pratos com € pagam-se à parte. Escolha uma categoria.',
     leadMobile: 'Quase tudo está incluído no rodízio. Os pratos com € pagam-se à parte.',
     link: { label: 'Ver o cardápio', href: '/cardapio' },
-    categories: [
-      { slug: 'entradas', name: 'Entradas' },
-      { slug: 'sushi-sashimi', name: 'Sushi & Sashimi' },
-      { slug: 'temaki', name: 'Temaki' },
-      { slug: 'especiais', name: 'Especiais' },
-      { slug: 'cozinha-chinesa', name: 'Cozinha chinesa' },
-      { slug: 'grelhados', name: 'Grelhados' },
-      { slug: 'sobremesas', name: 'Sobremesas' },
-      { slug: 'bebidas', name: 'Bebidas' },
-    ],
-    activeSlug: 'sushi-sashimi',
-    // The booklet page shown on Home (Figma 36:457): example dishes until the real menu.
-    page: {
-      number: '02',
-      name: 'Sushi & Sashimi',
-      footer: 'Sushi King · Cardápio',
-      pageNumber: '3',
-      dishes: example([
-        { name: 'Sashimi de salmão', note: 'Fatias finas, cortadas na hora.', extraCents: null },
-        {
-          name: 'Nigiri de salmão braseado',
-          note: 'Passado no maçarico à sua frente.',
-          extraCents: null,
-        },
-        {
-          name: 'Uramaki aburi teriyaki',
-          note: 'Salmão braseado, abacate, sésamo.',
-          extraCents: null,
-        },
-        {
-          name: 'Gunkan de salmão picante',
-          note: 'Salmão picado com maionese picante.',
-          extraCents: null,
-        },
-        { name: 'Hossomaki de pepino', note: 'Simples e fresco.', extraCents: null },
-        { name: 'Sashimi de atum', note: 'Atum vermelho, quando disponível.', extraCents: 0 },
-      ] as const),
-    },
+    indexLabel: 'Categorias do cardápio',
+    footer: 'Sushi King · Cardápio',
+    // One page per category (storyboard 40:489). Dishes follow the menu seed (#6): examples until
+    // the client sends the real menu. Photos are provisional (docs/guides/images.md).
+    pages: example([
+      {
+        slug: 'entradas',
+        name: 'Entradas',
+        photo: '/images/home/cardapio/entradas.jpg',
+        photoAlt: 'Entradas do rodízio servidas na mesa.',
+        dishes: [
+          { name: 'Crepe de legumes', note: 'Estaladiço, com molho agridoce.', kind: 'incluido' },
+          { name: 'Sushi frito', note: 'Roll panado com queijo creme.', kind: 'incluido' },
+          { name: 'Gyoza de camarão', note: 'Seis unidades, grelhadas na chapa.', kind: 'extra' },
+        ],
+      },
+      {
+        slug: 'sushi-sashimi',
+        name: 'Sushi & Sashimi',
+        photo: '/images/home/cardapio/sushi-sashimi.jpg',
+        photoAlt: 'Peças de sushi e sashimi num prato.',
+        dishes: [
+          { name: 'Sashimi de salmão', note: 'Fatias finas, cortadas na hora.', kind: 'incluido' },
+          { name: 'Nigiri braseado', note: 'Passado no maçarico à sua frente.', kind: 'incluido' },
+          {
+            name: 'Uramaki aburi teriyaki',
+            note: 'Salmão braseado, abacate, sésamo.',
+            kind: 'incluido',
+          },
+          { name: 'Sashimi de atum', note: 'Atum vermelho, quando disponível.', kind: 'extra' },
+        ],
+      },
+      {
+        slug: 'temaki',
+        name: 'Temaki',
+        photo: '/images/home/cardapio/temaki.jpg',
+        photoAlt: 'Temakis em cone de alga.',
+        dishes: [
+          { name: 'Temaki de salmão', note: 'Cone de alga com arroz e salmão.', kind: 'incluido' },
+          { name: 'Temaki de camarão panado', note: 'Com maionese picante.', kind: 'incluido' },
+        ],
+      },
+      {
+        slug: 'especiais',
+        name: 'Especiais',
+        photo: '/images/home/cardapio/especiais.jpg',
+        photoAlt: 'Especiais da casa no prato.',
+        dishes: [
+          {
+            name: 'Gunkan de salmão picante',
+            note: 'Salmão picado com maionese picante.',
+            kind: 'incluido',
+          },
+          { name: 'Barco do chef', note: 'Seleção da cozinha, para partilhar.', kind: 'extra' },
+        ],
+      },
+      {
+        slug: 'cozinha-chinesa',
+        name: 'Cozinha chinesa',
+        photo: '/images/home/hero-camarao-novilho-chapa.jpg',
+        photoAlt: 'Camarão e novilho na chapa, num prato de ferro.',
+        dishes: [
+          {
+            name: 'Camarão e novilho na chapa',
+            note: 'Servido a chiar, com cebola e pimento.',
+            kind: 'incluido',
+          },
+          { name: 'Arroz chau-chau', note: 'Ovo, fiambre e ervilhas.', kind: 'incluido' },
+          { name: 'Massa frita com legumes', note: null, kind: 'incluido' },
+        ],
+      },
+      {
+        slug: 'grelhados',
+        name: 'Grelhados',
+        photo: '/images/home/cardapio/grelhados.jpg',
+        photoAlt: 'Espetadas grelhadas com molho teriyaki.',
+        dishes: [
+          { name: 'Espetadas de frango', note: 'Grelhadas, com molho teriyaki.', kind: 'incluido' },
+          { name: 'Espetadas de camarão', note: null, kind: 'incluido' },
+        ],
+      },
+      {
+        slug: 'sobremesas',
+        name: 'Sobremesas',
+        photo: '/images/home/cardapio/sobremesas.jpg',
+        photoAlt: 'Sobremesa da casa num prato.',
+        dishes: [
+          { name: 'Gelado frito', note: 'Baunilha em massa crocante.', kind: 'incluido' },
+          { name: 'Fruta da época', note: null, kind: 'incluido' },
+        ],
+      },
+      {
+        slug: 'bebidas',
+        name: 'Bebidas',
+        photo: '/images/home/bebida-maracuja.jpg',
+        photoAlt: 'Sumo de maracujá natural num copo.',
+        dishes: [
+          { name: 'Água das Pedras', note: null, kind: 'bebida' },
+          { name: 'Sumo de maracujá', note: 'Natural, feito na hora.', kind: 'bebida' },
+          { name: 'Cerveja Asahi', note: '33 cl', kind: 'bebida' },
+        ],
+      },
+    ] as const),
     included: 'Incluído',
     extra: 'Extra',
-    photoAlt: 'Uramaki aburi com molho teriyaki.',
-    photoCaption: 'Uramaki aburi com molho teriyaki',
+    drink: 'Bebida',
+    // Extras and drinks: example price until the client's menu (seed uses 0 too).
+    examplePriceCents: example(0),
     disclaimer: 'Menu provisório: nomes e preços a confirmar com o restaurante.',
   },
+
   salao: {
     overline: 'O salão',
     title: ['Entre. A mesa', 'está à espera.'],
@@ -129,7 +197,8 @@ export const home = {
       { number: '03', title: 'Envie', tag: '1 segundo' },
       { number: '04', title: 'Repita', tag: 'À vontade' },
     ],
-    activeStep: '02',
+    // Step shown without scroll (no JS, reduced motion, before the guest taps): 02, as drawn.
+    activeStep: 1,
     note: 'Sem app, sem registo. Pratos com € são cobrados à parte.',
     // The phone and table tent are a decorative illustration of the QR app (Figma 58:84).
     phone: {
@@ -155,6 +224,9 @@ export const home = {
       tentTable: 'Mesa 7',
       tentHint: 'Aponte a câmara',
       toast: 'Ronda 3 enviada para a cozinha.',
+      // Step 04 (Repita): the next, empty round. Not drawn in Figma (tech-debt: phone screens).
+      nextRound: 'Ronda 4',
+      nextBasket: 'Escolha a próxima ronda',
     },
   },
   takeaway: {
