@@ -57,15 +57,53 @@ export async function checkNoHorizontalOverflow(page: Page): Promise<string[]> {
   ]
 }
 
+const SITE_HEADER = 'body > div > header'
+
+/**
+ * Over a hero band the fixed site header is transparent with light text (data-section="dark").
+ * axe cannot judge that state: on long pages it places fixed elements at the wrong height and
+ * measures them against a section further down. So in that state the header is left out of axe
+ * and the rule axe would check is asserted directly: a dark band must be behind it. In its solid
+ * state (every other page, and Home after scrolling) the header goes through axe like the rest.
+ */
+async function checkHeaderOverDarkBand(
+  page: Page,
+): Promise<{ overHero: boolean; problems: string[] }> {
+  const state = await page.evaluate((selector) => {
+    const header = document.querySelector<HTMLElement>(selector)
+    if (header?.dataset.section !== 'dark') return { overHero: false, darkBehind: true }
+    const rect = header.getBoundingClientRect()
+    const behind = document
+      .elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      .filter((element) => !header.contains(element))
+    return {
+      overHero: true,
+      darkBehind: behind.some((element) => element.closest('[data-section="dark"]')),
+    }
+  }, SITE_HEADER)
+  return {
+    overHero: state.overHero,
+    problems: state.darkBehind
+      ? []
+      : ['Header shows its over-the-hero (light) colours but no dark band is behind it'],
+  }
+}
+
 export async function checkAxe(page: Page): Promise<string[]> {
-  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
-  return results.violations.map((violation) => {
-    const targets = violation.nodes
-      .slice(0, 3)
-      .map((node) => node.target.join(' '))
-      .join(', ')
-    return `axe ${violation.id} (${violation.impact ?? 'n/a'}): ${violation.help}. ${violation.nodes.length} node(s): ${targets}`
-  })
+  const header = await checkHeaderOverDarkBand(page)
+  const builder = new AxeBuilder({ page }).withTags(AXE_TAGS)
+  if (header.overHero) builder.exclude(SITE_HEADER)
+  const { violations } = await builder.analyze()
+  return [
+    ...header.problems,
+    ...violations.map((violation) => {
+      const targets = violation.nodes
+        .slice(0, 3)
+        .map((node) => node.target.join(' '))
+        .join(', ')
+      return `axe ${violation.id} (${violation.impact ?? 'n/a'}): ${violation.help}. ${violation.nodes.length} node(s): ${targets}`
+    }),
+  ]
 }
 
 /**
