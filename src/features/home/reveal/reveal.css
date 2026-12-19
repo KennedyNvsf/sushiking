@@ -1,0 +1,90 @@
+/*
+ * Home reveals (motion-spec §3, ticket #4). Rules that keep them safe:
+ * - Content is never hidden without JavaScript: the hidden state applies only once RevealObserver
+ *   has mounted and set html[data-reveal-ready]; if the script never runs, everything is visible.
+ * - Text rises out of a clip mask instead of fading, so it is never half-transparent (contrast).
+ * - Reduced motion: none of this applies; everything is shown in its final state (spec §8).
+ * - Only transform, opacity and clip-path animate.
+ */
+
+/* One word in a rising line. The mask clips only below the baseline, so accents above stay. */
+.rise-mask {
+  display: inline-block;
+  clip-path: inset(-50% -20% -0.15em -20%);
+}
+
+.rise-word {
+  display: inline-block;
+}
+
+/* Same mask and rise for block elements that must keep their display (the hero rail's dt/dd). */
+.rise-clip {
+  clip-path: inset(-50% -20% -0.15em -20%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: plays on load with CSS alone (the hero is in view from the first frame). */
+  [data-hero-intro] .hero-photo {
+    animation: hero-fade var(--dur-reveal) var(--ease-out) both;
+  }
+
+  [data-hero-intro] :is(.rise-word, .rise-item) {
+    animation: rise var(--dur-reveal) var(--ease-out) both;
+    animation-delay: calc(200ms + var(--i, 0) * 60ms);
+  }
+
+  [data-hero-intro] .hero-rail :is(.rise-word, .rise-item) {
+    animation-delay: calc(700ms + var(--i, 0) * 60ms);
+  }
+
+  /* In-view reveals, once each (RevealObserver sets data-revealed). */
+  [data-reveal] .rise-word {
+    transition: transform var(--dur-reveal) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  [data-reveal] .reveal-unveil {
+    transition: clip-path var(--dur-unveil) var(--ease-in-out);
+  }
+
+  [data-reveal] .reveal-ring circle {
+    transition: stroke-dashoffset var(--dur-reveal) var(--ease-in-out);
+  }
+
+  [data-reveal] .reveal-fade {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+    transition-delay: 300ms;
+  }
+
+  html[data-reveal-ready] [data-reveal]:not([data-revealed]) .rise-word {
+    transform: translateY(120%);
+  }
+
+  html[data-reveal-ready] [data-reveal]:not([data-revealed]) .reveal-unveil {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  html[data-reveal-ready] [data-reveal]:not([data-revealed]) .reveal-ring circle {
+    stroke-dashoffset: 1;
+  }
+
+  /* A focused control is never left invisible (keyboard users reach it before it scrolls in). */
+  html[data-reveal-ready] [data-reveal]:not([data-revealed], :focus-within) .reveal-fade {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(120%);
+  }
+}

@@ -5,9 +5,12 @@ import { TextLink } from '@/components/ui/text-link'
 import { home } from '@/content/home'
 import { directionsUrl, formatHours, restaurant } from '@/content/restaurant'
 
+import { RiseText } from '../reveal/rise-text'
+
 /**
  * Horário e localização · Figma 37:535 (desktop) / 24:279 (mobile). The map panel waits for the
- * map asset (tech-debt #3); phones show the entrance photo instead, as drawn.
+ * map asset (tech-debt #3); phones show the entrance photo instead, as drawn. Reveal: heading only
+ * (motion-spec §3 row 9).
  */
 const t = home.horario
 
@@ -15,6 +18,7 @@ export function Horario() {
   const address = `${restaurant.address.street}, ${restaurant.address.postcode} ${restaurant.address.city}`
   return (
     <section
+      data-reveal
       aria-labelledby="home-horario-title"
       className="border-t border-border-subtle px-6 pt-22 pb-30 md:px-12 lg:px-20 lg:py-24 wide:py-36"
     >
@@ -25,9 +29,8 @@ export function Horario() {
             id="home-horario-title"
             className="mt-3.5 font-serif text-mobile-h1 text-fg lg:mt-6 lg:text-h1"
           >
-            {/* Keep "conhecer-nos." whole: browsers break lines at a hyphen. */}
-            {t.title.slice(0, t.title.lastIndexOf(' ') + 1)}
-            <span className="whitespace-nowrap">{t.title.slice(t.title.lastIndexOf(' ') + 1)}</span>
+            {/* Each word is its own inline block, so "conhecer-nos." never breaks at the hyphen. */}
+            <RiseText lines={[t.title]} />
           </h2>
           <DividerList className="mt-8 lg:mt-12">
             <DividerRow label={t.labels.lunch}>{formatHours(restaurant.hours.lunch)}</DividerRow>

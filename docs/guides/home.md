@@ -41,6 +41,40 @@ mesa scene with table tent and toast (below it, the phone alone), and the two pr
 side. Vertical padding reaches the Figma values at 1440 (`wide:py-*`). Tech-debt #27 asks design
 for 768/1024 frames.
 
+## Reveals (motion-spec §3)
+
+`src/features/home/reveal/`: CSS does the animating; one small client component decides when.
+
+| Section  | Reveal                                                                                         | Trigger                               |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Hero     | Photo fades up from black, headline rises word by word (700 ms, 60 ms stagger), info rail last | On load, CSS only (`data-hero-intro`) |
+| Preços   | Photo unveils bottom to top (`clip-path`, 900 ms); text and prices shown at once               | In view                               |
+| Reservar | Gold ring draws (700 ms), heading rises word by word, panel fades up 8 px (240 ms)             | In view                               |
+| Horário  | Heading rises word by word                                                                     | In view                               |
+
+How it fits together:
+
+- **`RiseText`** (server) splits a heading into words, each in a clip mask (`.rise-mask`) with its
+  stagger index as `--i`. Text rises out of the mask instead of fading, so it is never
+  half-transparent (no contrast failures mid-animation).
+- **`RevealObserver`** (client, rendered once on the page) marks every `[data-reveal]` section
+  `data-revealed` the first time it enters the viewport, and sets `html[data-reveal-ready]`.
+  Sections already on screen when it mounts are marked first, so nothing visible is hidden and
+  replayed.
+- **`reveal.css`** hides content only under `html[data-reveal-ready]` and
+  `prefers-reduced-motion: no-preference`. Without JavaScript, or if the script fails, or with
+  reduced motion, everything is simply shown (spec §8). A focused control inside a section that
+  has not revealed yet is shown anyway (`:focus-within`).
+- **`RevealRing`** is the section ring as inline SVG (`pathLength="1"`), so its stroke can draw.
+
+To reveal another section: add `data-reveal` to it, then `RiseText` for a heading,
+`reveal-unveil` for a photo, `reveal-fade` for a panel. Keep reveals `once` and only on
+`transform`, `opacity` and `clip-path`.
+
+Not here, on purpose (#18): the once-per-session ring-draw intro that hands the emblem to the
+header logo, the Feito na hora wipe, the booklet, the O salão walk and its handoff into Reservar,
+the Peça na mesa pinned steps, and the takeaway loop.
+
 ## The "Hoje" line
 
 `todayStatus(minutes, variant)` (pure, tested) turns minutes since midnight in Europe/Lisbon into

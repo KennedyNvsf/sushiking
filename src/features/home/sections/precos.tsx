@@ -6,17 +6,21 @@ import { home } from '@/content/home'
 import { prices } from '@/content/prices'
 import { formatHours, restaurant } from '@/content/restaurant'
 
-/** Preços · Figma 35:427 (desktop) / 24:172 (mobile). Prices appear at once (no reveal delay). */
+/**
+ * Preços · Figma 35:427 (desktop) / 24:172 (mobile). Reveal: the table photo unveils bottom to top
+ * (900 ms); prices and text are shown at once (motion-spec §3 row 2: facts never wait).
+ */
 const t = home.precos
 
 export function Precos() {
   return (
     <section
+      data-reveal
       aria-labelledby="home-precos-title"
       className="px-6 pt-22 pb-6 md:px-12 lg:px-20 lg:py-24 wide:py-36"
     >
       <div className="mx-auto flex max-w-320 flex-col gap-7 lg:grid lg:grid-cols-[560fr_624fr] lg:items-center lg:gap-12 wide:gap-24">
-        <div className="relative order-3 aspect-[7/8] w-full md:max-w-150 lg:order-none lg:max-w-none">
+        <div className="reveal-unveil relative order-3 aspect-[7/8] w-full md:max-w-150 lg:order-none lg:max-w-none">
           <Image
             src="/images/home/precos-mesa-cerejeira.jpg"
             alt={t.photoAlt}
