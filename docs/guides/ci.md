@@ -28,11 +28,14 @@ PR (CLAUDE.md). WebKit is local only.
 
 Node comes from `.nvmrc`; pnpm from `packageManager` in `package.json`.
 
-## The env placeholders in CI
+## The public env in CI
 
-The build job sets `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
-`NEXT_PUBLIC_SITE_URL` to dummy values. They are not secrets and point at nothing; they only
-let code that validates the public env run during the build. No real secret is stored in GitHub.
+The build job reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the repo
+secrets `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (the same ones the keep-alive job uses).
+Both are public by design (RLS applies), kept as secrets only so they are set in one place.
+Since #7 the build needs them: `/cardapio` prerenders the live demo menu through `getMenu()`, so
+a build without a reachable demo project fails (lead, 19 Dec). `NEXT_PUBLIC_SITE_URL` stays a
+dummy value. Locally, put the same two public values in `.env.local` (never committed).
 
 ## Bundle secret check
 
