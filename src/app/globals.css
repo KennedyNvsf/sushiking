@@ -69,6 +69,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Cardápio progress rail numeral (Figma 112:1849): Jost Regular 88 px, tabular numbers. */
+@utility text-numeral {
+  font: 400 88px/1 var(--font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dish name in the website menu row (Figma 102:484): Jost Medium 18/1.6. text-body-l is Regular and
+ * its font shorthand would override a separate weight utility. */
+@utility text-dish {
+  font: 500 18px/1.6 var(--font-sans);
+}
+
 /* Toast width from Figma 23:72 (420 px). Sonner reads --width and goes full-width on phones. */
 [data-sonner-toaster] {
   --width: 420px;
@@ -103,6 +116,12 @@ html {
   --breakpoint-wide: 90rem;
 }
 
+/* Desktop tall enough for the Cardápio's pinned stage (one category per scroll step, §4d). Below
+ * it the stage scrolls as a normal section. Keep in step with PINNED in menu-stage.tsx. */
+@custom-variant pin (@media (width >= 64rem) and (height >= 43.75rem));
+/* Pinned on a laptop-height window (below ~860 px): the intro drops its lead to fit. */
+@custom-variant pin-short (@media (width >= 64rem) and (height >= 43.75rem) and (height < 53.75rem));
+
 /* Design values that Figma uses but tokens.css doesn't define yet (tech-debt: ask design to add
  * them as variables). Named here once instead of as bracket values in components. */
 @theme {
@@ -111,6 +130,8 @@ html {
   /* Phone mock-up (Home 37:463) and table QR tent (58:85). */
   --shadow-phone: 0 30px 60px -10px rgb(26 20 13 / 0.1);
   --shadow-tent: 0 12px 24px -6px rgb(0 0 0 / 0.06);
+  /* Cardápio dish dialog (113:822). */
+  --shadow-dialog: 0 24px 64px 0 rgb(0 0 0 / 0.25);
   --radius-phone: 44px;
   --radius-phone-screen: 34px;
 }
