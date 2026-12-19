@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { contactSchema, lisbonToday, toE164, toRpcArgs } from './schema'
+import { toE164 } from '@/lib/phone/e164'
+import { lisbonToday } from '@/lib/time/lisbon'
+
+import { contactSchema, toRpcArgs } from './schema'
 
 const valid = {
   subject: 'grupo',

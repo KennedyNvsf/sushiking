@@ -1,8 +1,8 @@
 'use server'
 
 import * as Sentry from '@sentry/nextjs'
-import { headers } from 'next/headers'
 
+import { clientKey } from '@/lib/security/client-key'
 import { createPublicClient } from '@/lib/supabase/public'
 
 import { contactSchema, toRpcArgs } from './schema'
@@ -18,14 +18,6 @@ export type ContactResult =
   | { ok: false; reason: 'invalid'; fields: string[] }
   | { ok: false; reason: 'rate_limited' | 'failed' }
 
-async function clientKey(): Promise<string> {
-  const list = await headers()
-  const ip =
-    list.get('x-forwarded-for')?.split(',')[0]?.trim() ?? list.get('x-real-ip') ?? 'unknown'
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`sk-contact:${ip}`))
-  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('')
-}
-
 export async function sendContactMessage(input: unknown): Promise<ContactResult> {
   const parsed = contactSchema.safeParse(input)
   if (!parsed.success) {
@@ -40,7 +32,7 @@ export async function sendContactMessage(input: unknown): Promise<ContactResult>
 
   const { error } = await createPublicClient().rpc(
     'submit_contact_message',
-    toRpcArgs(parsed.data, await clientKey()),
+    toRpcArgs(parsed.data, await clientKey('contact')),
   )
   if (!error) return { ok: true }
   if (error.code === 'P0429') return { ok: false, reason: 'rate_limited' }

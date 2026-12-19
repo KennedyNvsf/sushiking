@@ -14,7 +14,9 @@ import { contactos } from '@/content/contactos'
 import { cn } from '@/lib/cn'
 
 import { sendContactMessage } from './actions'
-import { type ContactInput, contactSchema, lisbonToday, MESSAGE_MAX } from './schema'
+import { lisbonToday } from '@/lib/time/lisbon'
+
+import { type ContactInput, contactSchema, MESSAGE_MAX } from './schema'
 
 /**
  * "Grupos e eventos" form · Figma 93:266 (desktop) / 93:352 (mobile). React Hook Form validates

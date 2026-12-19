@@ -9,8 +9,9 @@ import { formatHours, restaurant } from '@/content/restaurant'
 import { stagger } from '@/components/reveal/stagger'
 
 /**
- * Preços · Figma 35:427 (desktop) / 24:172 (mobile). Reveal (lead, 19 Dec): the photo fades in and the
- * right column slides in from the right, staggered.
+ * Preços · Figma 35:427 (desktop) / 24:172 (mobile). Tablets use the desktop split (lead, 20 Dec):
+ * photo left, copy and the two cards stacked on the right. Reveal (lead, 19 Dec): the photo fades
+ * in and the right column slides in from the right, staggered.
  */
 const t = home.precos
 
@@ -19,21 +20,21 @@ export function Precos() {
     <section
       data-reveal
       aria-labelledby="home-precos-title"
-      className="px-6 pt-22 pb-6 md:px-12 lg:px-20 lg:py-24 wide:py-36"
+      className="px-6 pt-22 pb-6 md:px-12 md:py-22 lg:px-20 lg:py-24 wide:py-36"
     >
-      <div className="mx-auto flex max-w-320 flex-col gap-7 lg:grid lg:grid-cols-[560fr_624fr] lg:items-center lg:gap-12 wide:gap-24">
-        <div className="reveal-fade-in relative order-3 aspect-[7/8] w-full md:aspect-[16/10] lg:order-none lg:aspect-[7/8]">
+      <div className="mx-auto flex max-w-320 flex-col gap-7 md:grid md:grid-cols-2 md:items-center md:gap-10 lg:grid-cols-[560fr_624fr] lg:gap-12 wide:gap-24">
+        <div className="reveal-fade-in relative order-3 aspect-[7/8] w-full md:order-none">
           <Image
             src="/images/home/precos-mesa-cerejeira.jpg"
             alt={t.photoAlt}
             fill
-            sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, 100vw"
+            sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
             className="object-cover"
           />
         </div>
-        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
+        <div className="contents md:flex md:min-w-0 md:flex-col md:gap-6 lg:gap-7">
           <div
-            className="reveal-right order-1 flex flex-col gap-3.5 lg:order-none lg:gap-7"
+            className="reveal-right order-1 flex flex-col gap-3.5 md:order-none lg:gap-7"
             style={stagger(1)}
           >
             <MaskIcon src="/ui/ring.svg" className="size-6 text-brand-gold lg:size-7" />
@@ -44,14 +45,14 @@ export function Precos() {
           </div>
           <p
             style={stagger(2)}
-            className="reveal-right order-2 max-w-130 text-fg-muted text-body-m lg:order-none lg:text-body-l"
+            className="reveal-right order-2 max-w-130 text-fg-muted text-body-m md:order-none lg:text-body-l"
           >
             <span className="lg:hidden">{t.leadMobile}</span>
             <span className="hidden lg:inline">{t.leadDesktop}</span>
           </p>
           <div
             style={stagger(3)}
-            className="reveal-right order-4 grid gap-7 md:grid-cols-2 md:gap-5 lg:order-none lg:grid-cols-1 wide:grid-cols-2"
+            className="reveal-right order-4 grid gap-7 md:order-none md:gap-4 lg:gap-7 wide:grid-cols-2"
           >
             <PriceCard
               label={`${home.hero.rail.lunch} · ${formatHours(restaurant.hours.lunch)}`}
