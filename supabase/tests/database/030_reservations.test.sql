@@ -110,11 +110,13 @@ select throws_ok(
   $$ select private.book_table(pg_temp.slot('12:00'), 2::smallint, 'X', '912', 'web', (select now_at from clock), true) $$,
   '23514', null, 'the phone must be E.164');
 
+-- Two statements: a row inserted by a function isn't visible to the same query's join.
+create temp table booked as
+select * from private.book_table(pg_temp.slot('12:30'), 2::smallint, 'Filipa', '+351912345678', 'web',
+  (select now_at from clock), true, ' Filipa@Exemplo.PT ');
 select is(
   (select r.manage_token_hash = encode(extensions.digest(b.manage_token, 'sha256'), 'hex')
-   from private.book_table(pg_temp.slot('12:30'), 2::smallint, 'Filipa', '+351912345678', 'web',
-          (select now_at from clock), true, ' Filipa@Exemplo.PT ') b
-   join public.reservations r on r.id = b.reservation_id),
+   from booked b join public.reservations r on r.id = b.reservation_id),
   true, 'only the SHA-256 of the manage token is stored');
 select is((select email from public.reservations where guest_name = 'Filipa'), 'filipa@exemplo.pt',
   'email trimmed and lower-cased');

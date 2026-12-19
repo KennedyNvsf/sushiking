@@ -9,8 +9,12 @@ create extension if not exists dblink with schema extensions;
 
 select plan(4);
 
-create function pg_temp.conn() returns text language sql as
-  $$ select 'host=127.0.0.1 port=5432 dbname=postgres user=postgres password=postgres' $$;
+-- dblink refuses a non-superuser connection that the server lets in without a password, and
+-- loopback is trusted locally; the server's own network address asks for one.
+create function pg_temp.conn() returns text language sql as $$
+  select format('host=%s port=%s dbname=postgres user=postgres password=postgres',
+    coalesce(host(inet_server_addr()), '127.0.0.1'), coalesce(inet_server_port(), 5432))
+$$;
 
 -- A committed fixture: exactly one bookable table that evening. Parties of 1 fit any table, so
 -- one filler per bookable table takes them all; then one more table is added.
