@@ -26,7 +26,20 @@ With Docker running locally the same steps are `pnpm db:start`, `pnpm db:test` a
 `pnpm exec supabase gen types --lang typescript > src/lib/supabase/database.types.ts`. On the lead's
 laptop Docker is left off for now (memory is tight), so CI is the place these run.
 
-Remote migrations need the lead's approval (CLAUDE.md); there is no remote project yet.
+## The live project
+
+`sushiking` (ref `xuqhfqnegvwhuhymitxl`, eu-west-3, Free) was created on 18 Dec. Remote migrations
+need the lead's approval (CLAUDE.md), each time.
+
+- **Applied so far:** `20261218120000_menu.sql` and `supabase/seed.sql` (8 categories, 21 items),
+  approved 18 Dec. The migration was applied through the Supabase MCP, which records its own
+  timestamp as the version; the row in `supabase_migrations.schema_migrations` was then set to
+  `20261218120000` so `supabase migration list --linked` matches the file.
+- **Checked after applying:** the security advisor reports no issues, and the live REST API lets
+  the publishable key read the menu while `PATCH` and `POST` are refused (401 / 42501).
+- **Next migrations:** apply with `pnpm exec supabase db push --linked` (CLI 3 targets local by
+  default), after the lead approves; never by hand in the dashboard.
+- **Kept awake** by the daily `keep-alive.yml` read while on Free (`docs/guides/ci.md`).
 
 ## Rules every table follows
 

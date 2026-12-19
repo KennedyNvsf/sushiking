@@ -2,10 +2,26 @@
 
 ## What runs, and when
 
-| Workflow                   | Trigger                                            | Steps                                                                                                           |
-| -------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml` | Every pull request, and pushes to `main`           | install (frozen lockfile) → `typecheck` → `lint` → `format:check` → `test` (Vitest) → `build` → `check:secrets` |
-| `.github/workflows/db.yml` | Pull requests and pushes that change `supabase/**` | start local Supabase (database only) → `supabase test db` (pgTAP)                                               |
+| Workflow                           | Trigger                                                                          | Steps                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`         | Every pull request, and pushes to `main`                                         | install (frozen lockfile) → `typecheck` → `lint` → `format:check` → `test` (Vitest) → `build` → `check:secrets` |
+| `.github/workflows/db.yml`         | Pull requests and pushes that change `supabase/**`                               | start local Supabase (database only) → `supabase test db` (pgTAP)                                               |
+| `.github/workflows/keep-alive.yml` | Daily at 06:17 UTC, and on demand (Actions → Supabase keep-alive → Run workflow) | one read of the public menu on the live project (see below)                                                     |
+
+## Supabase keep-alive (ticket #35)
+
+Supabase Free pauses a project after about 7 days without activity. `keep-alive.yml` reads one
+menu category from the live project every day with the publishable key:
+
+- **Read-only.** The publishable key only reaches what RLS lets anonymous visitors read (the menu).
+- **Fails loudly.** Any non-2xx answer (a paused project returns 5xx or times out), after three
+  retries, fails the run, and GitHub emails the repository owner. An empty menu fails it too.
+- **Configuration.** Repository secrets `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (Settings →
+  Secrets and variables → Actions), never in the workflow file. Set with
+  `printf '%s' "<value>" | gh secret set SUPABASE_URL`.
+- **Scheduled runs need the file on `main`.** GitHub disables scheduled workflows after 60 days
+  without repository activity; a commit or a manual run re-enables them.
+- **Retire it** when the project moves to Supabase Pro (production, by 13 Jan): Pro never pauses.
 
 E2E (`pnpm test:e2e`, Playwright + axe) runs locally before each milestone merge, not on every
 PR (CLAUDE.md). WebKit is local only.
