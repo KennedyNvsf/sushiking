@@ -27,6 +27,8 @@ const TEXT_STYLES = [
   'price-l',
   'price-m',
   'price-s',
+  'price-lead',
+  'mobile-price-lead',
   'kitchen-table',
   'kitchen-item',
 ]

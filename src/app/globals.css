@@ -55,6 +55,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Prices at the Preços page sizes (Figma 118:817 at 56 px, mobile 118:917 at 40 px), Jost Regular
+ * with tabular numbers (CLAUDE.md: all prices). text-price-l is Medium, so it cannot be reused. */
+@utility text-price-lead {
+  font: 400 56px/1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-mobile-price-lead {
+  font: 400 40px/1.1 var(--font-sans);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Toast width from Figma 23:72 (420 px). Sonner reads --width and goes full-width on phones. */
 [data-sonner-toaster] {
   --width: 420px;

@@ -11,6 +11,7 @@ export type HarnessRoute = {
 
 export const routes = [
   { path: '/', name: 'Home' },
+  { path: '/precos', name: 'Preços' },
   // Component showcase (#2): every base component and state, light and dark band.
   // 404 in production, so run the harness against local builds or previews.
   { path: '/dev/ui', name: 'Componentes base' },
