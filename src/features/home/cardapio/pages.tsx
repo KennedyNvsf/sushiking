@@ -1,5 +1,3 @@
-import Image from 'next/image'
-
 import { home } from '@/content/home'
 import { formatPrice } from '@/features/cardapio/menu'
 import { cn } from '@/lib/cn'
@@ -53,34 +51,10 @@ export function DishPage({
       </ul>
       <p className="mt-auto flex justify-between pt-6 text-caption text-fg-muted">
         <span className="text-overline">{t.footer}</span>
-        <span>{index * 2 + 3}</span>
+        <span className="tabular-nums">
+          {pageNumber(index)} / {pageNumber(PAGES.length - 1)}
+        </span>
       </p>
     </div>
-  )
-}
-
-export function PhotoPage({
-  page,
-  className,
-  eager = false,
-}: {
-  page: BookletPage
-  className?: string
-  eager?: boolean
-}) {
-  return (
-    <figure className={cn('relative h-full overflow-hidden bg-ink-900', className)}>
-      <Image
-        src={page.photo}
-        alt={page.photoAlt}
-        fill
-        sizes="392px"
-        loading={eager ? 'eager' : 'lazy'}
-        className="object-cover"
-      />
-      <figcaption className="absolute inset-x-0 bottom-0 h-14 bg-linear-to-b from-transparent to-black/55 px-5 pt-6 text-caption text-paper-0">
-        {page.name}
-      </figcaption>
-    </figure>
   )
 }

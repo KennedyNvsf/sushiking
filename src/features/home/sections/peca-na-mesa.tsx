@@ -1,6 +1,6 @@
 'use client'
 
-import { useInView, useReducedMotion } from 'motion/react'
+import { motion, useInView, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { home } from '@/content/home'
@@ -17,7 +17,7 @@ import { PhoneMock } from '../illustrations/phone-mock'
  */
 const t = home.pecaNaMesa
 const STEPS = t.steps.length
-const STEP_MS = 2600
+const STEP_MS = 3200
 
 const subscribeVisibility = (onChange: () => void) => {
   document.addEventListener('visibilitychange', onChange)
@@ -39,15 +39,17 @@ export function PecaNaMesa() {
   // Bumped on every tap so the timer restarts from the chosen step.
   const [cycle, setCycle] = useState(0)
 
+  const looping = inView && !reduced && visible
+
   useEffect(() => {
-    if (!inView || reduced || !visible) return
+    if (!looping) return
     const timer = window.setTimeout(() => {
       setStep((current) => (current + 1) % STEPS)
     }, STEP_MS)
     return () => {
       window.clearTimeout(timer)
     }
-  }, [inView, reduced, visible, step, cycle])
+  }, [looping, step, cycle])
 
   return (
     <section
@@ -77,8 +79,19 @@ export function PecaNaMesa() {
                 <li
                   key={item.number}
                   aria-current={active ? 'step' : undefined}
-                  className="border-t border-border-subtle"
+                  className="relative border-t border-border-subtle"
                 >
+                  {/* The loop's clock: the active step's rule fills while it plays. */}
+                  {active && looping && (
+                    <motion.span
+                      key={`${step}-${cycle}`}
+                      aria-hidden="true"
+                      className="absolute -top-px left-0 h-px w-full origin-left bg-brand-gold"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: STEP_MS / 1000, ease: 'linear' }}
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -86,7 +99,7 @@ export function PecaNaMesa() {
                       setCycle((value) => value + 1)
                     }}
                     className={cn(
-                      'flex w-full items-baseline gap-4 py-4 text-left transition-colors duration-(--dur-base) ease-out lg:py-5',
+                      'flex w-full items-baseline gap-4 py-4 text-left transition-colors duration-(--dur-sheet) ease-out lg:py-5',
                       active ? 'text-fg' : 'text-fg-muted hover:text-fg',
                     )}
                   >

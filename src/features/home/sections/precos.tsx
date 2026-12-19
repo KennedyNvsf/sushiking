@@ -22,12 +22,12 @@ export function Precos() {
       className="px-6 pt-22 pb-6 md:px-12 lg:px-20 lg:py-24 wide:py-36"
     >
       <div className="mx-auto flex max-w-320 flex-col gap-7 lg:grid lg:grid-cols-[560fr_624fr] lg:items-center lg:gap-12 wide:gap-24">
-        <div className="reveal-fade-in relative order-3 aspect-[7/8] w-full md:max-w-150 lg:order-none lg:max-w-none">
+        <div className="reveal-fade-in relative order-3 aspect-[7/8] w-full md:aspect-[16/10] lg:order-none lg:aspect-[7/8]">
           <Image
             src="/images/home/precos-mesa-cerejeira.jpg"
             alt={t.photoAlt}
             fill
-            sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, (min-width: 768px) 600px, 100vw"
+            sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, 100vw"
             className="object-cover"
           />
         </div>
@@ -51,7 +51,7 @@ export function Precos() {
           </p>
           <div
             style={stagger(3)}
-            className="reveal-right order-4 grid gap-7 md:max-w-150 lg:order-none lg:max-w-none lg:gap-5 wide:grid-cols-2"
+            className="reveal-right order-4 grid gap-7 md:grid-cols-2 md:gap-5 lg:order-none lg:grid-cols-1 wide:grid-cols-2"
           >
             <PriceCard
               label={`${home.hero.rail.lunch} · ${formatHours(restaurant.hours.lunch)}`}
