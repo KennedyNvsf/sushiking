@@ -1,5 +1,3 @@
-import Image from 'next/image'
-
 import { DividerList, DividerRow } from '@/components/ui/divider-row'
 import { TextLink } from '@/components/ui/text-link'
 import { home } from '@/content/home'
@@ -10,7 +8,7 @@ import { stagger } from '@/components/reveal/stagger'
 
 /**
  * Horário e localização · Figma 37:535 (desktop) / 24:279 (mobile). The map panel waits for the
- * map asset (tech-debt #3); phones show the entrance photo instead, as drawn. Reveal: heading only
+ * map asset (tech-debt #3). Tablets and phones show the details only (lead, 19 Dec: no photo). Reveal: heading only
  * (motion-spec §3 row 9).
  */
 const t = home.horario
@@ -47,18 +45,6 @@ export function Horario() {
               {restaurant.phone.display} · {restaurant.instagram.handle}
             </DividerRow>
           </DividerList>
-          <div
-            className="reveal-up relative mt-6 h-60 w-full overflow-hidden rounded-md lg:hidden"
-            style={stagger(3)}
-          >
-            <Image
-              src="/images/home/horario-entrada.jpg"
-              alt={t.entranceAlt}
-              fill
-              sizes="(min-width: 768px) 600px, 100vw"
-              className="object-cover"
-            />
-          </div>
           <div className="reveal-left mt-6 flex flex-wrap gap-10 lg:mt-8" style={stagger(5)}>
             <TextLink href={directionsUrl} outbound target="_blank">
               {t.directions}

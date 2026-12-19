@@ -248,7 +248,6 @@ export const home = {
     directions: 'Obter direções',
     call: 'Ligar',
     closingDays: example('Dias de fecho a confirmar com o restaurante.'),
-    entranceAlt: 'A entrada do Sushi King na Travessa Ana Plácido.',
     mapPlaceholder: 'Mapa em breve',
   },
 } as const

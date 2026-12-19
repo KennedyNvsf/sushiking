@@ -55,6 +55,27 @@ for 768/1024 frames.
 | Takeaway      | Copy and delivery rows slide in from the left, the illustration from the right; the 7 s delivery loop plays while visible                                                                                                                             | In view         | `takeaway/`                                                 |
 | Horário       | Heading rises; rows, links and note slide in from the left, the map from the right                                                                                                                                                                    | In view         | `sections/horario.tsx`                                      |
 
+**Revised 19 Dec (#40):**
+
+- **Load sequence (Home).** `src/lib/intro/intro-script.ts` runs inline in `<head>` before the first
+  paint and sets `html[data-intro]`: `full` on the first Home visit of a session, `short` after.
+  CSS then plays it from frame one, no React wait: the photo fades up from black (0–0.9 s); on
+  `full` the emblem's ring draws at the centre (0.25–1.15 s), the emblem fills and flies into the
+  header logo's exact position (1.25–1.85 s); the navbar fades down (1.7 s, or 0.25 s on `short`);
+  then the copy rises as before (offset by `--intro-offset`). Any scroll, key or tap sets
+  `data-intro-skipped` and everything jumps to its final state. Reduced motion, other pages and no
+  JavaScript: nothing waits. Waiting words are transparent as well as masked, so accents never show
+  early.
+- **Hero on tablets (768–1023).** The photo is full-bleed behind the copy with a bottom fade; the copy
+  sits at the bottom of a full-height hero. Phones and desktop are unchanged.
+- **Cardápio on desktop** uses the phone/tablet look: the index on the left, the active category's
+  menu card filling the right half (no photo page), fading between categories.
+- **Peça na mesa** loops with a progress line on the active step (3.2 s per step), screens cross with
+  a soft rise and blur, the camera scans, dishes cascade and two are tapped, the toast springs up.
+- **Takeaway:** real Uber Eats and Bolt marks; the scene sits on its paper tile (motion-spec §4c).
+- **Horário:** no entrance photo on tablet and phone. **Footer:** section-matched padding, the lockup
+  aligned with the columns, a 2/3-column grid below 1024 px.
+
 How it fits together:
 
 - **Reveals** (`src/components/reveal/`, shared by every page; mounted in the site layout): sections marked `data-reveal` get `data-revealed` once, when they enter the

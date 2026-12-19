@@ -29,23 +29,24 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Hero: plays on load with CSS alone (the hero is in view from the first frame). */
+  /* 1 · The background: the photo fades up from black. */
   [data-hero-intro] .hero-photo {
-    animation: hero-fade var(--dur-reveal) var(--ease-out) both;
+    animation: hero-fade 900ms var(--ease-out) both;
   }
 
   [data-hero-intro] :is(.rise-word, .rise-item) {
     animation: rise var(--dur-reveal) var(--ease-out) both;
-    animation-delay: calc(200ms + var(--i, 0) * 60ms);
+    animation-delay: calc(var(--intro-offset, 0ms) + 200ms + var(--i, 0) * 60ms);
   }
 
   /* The hero's other elements fade and rise in a stagger around the headline (--i orders them). */
   [data-hero-intro] .hero-fade {
     animation: rise-fade var(--dur-reveal) var(--ease-out) both;
-    animation-delay: calc(120ms + var(--i, 0) * 90ms);
+    animation-delay: calc(var(--intro-offset, 0ms) + 120ms + var(--i, 0) * 90ms);
   }
 
   [data-hero-intro] .hero-rail :is(.rise-word, .rise-item) {
-    animation-delay: calc(700ms + var(--i, 0) * 60ms);
+    animation-delay: calc(var(--intro-offset, 0ms) + 700ms + var(--i, 0) * 60ms);
   }
 
   /* In-view reveals, once each (RevealObserver sets data-revealed). */
@@ -138,6 +139,109 @@
   }
 }
 
+/*
+ * Home load sequence (lead, 19 Dec): background → emblem → navbar → hero copy. html[data-intro] is
+ * set before the first paint by src/lib/intro/intro-script.ts; without it nothing waits.
+ *   full  (first visit this session): emblem ring draws 250–1150 ms, fills, flies into the header
+ *         logo 1250–1850 ms; the navbar comes in at 1700 ms; the copy starts at 1850 ms.
+ *   short (later visits): navbar at 250 ms, copy at 350 ms.
+ */
+html[data-intro='full'] {
+  --intro-offset: 1850ms;
+  --nav-delay: 1700ms;
+}
+
+html[data-intro='short'] {
+  --intro-offset: 350ms;
+  --nav-delay: 250ms;
+}
+
+/* Skipped (scroll, key or tap) or reduced motion: every step at its final state, now. */
+html[data-intro-skipped] {
+  --intro-offset: 0ms;
+  --nav-delay: 0ms;
+}
+
+.hero-emblem {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 3 · The navbar fades down once the emblem has landed in its logo. */
+  html[data-intro]:not([data-intro-skipped]) [data-site-header] {
+    animation: nav-in 600ms var(--ease-out) var(--nav-delay) both;
+  }
+
+  /*
+   * 2 · The emblem. It rests exactly where the header logo's emblem is (the logo's first 0.876 × its
+   * height, at the header's padding), and its keyframes start it large at the centre of the screen.
+   */
+  html[data-intro='full']:not([data-intro-skipped]) .hero-emblem {
+    --logo-h: 40px;
+    --logo-x: 24px;
+    --logo-y: 24px;
+    --emblem-w: calc(var(--logo-h) * 0.8757);
+    --emblem-scale: 3.2;
+    display: block;
+    position: fixed;
+    z-index: 45;
+    top: var(--logo-y);
+    left: var(--logo-x);
+    width: var(--emblem-w);
+    height: var(--logo-h);
+    pointer-events: none;
+    animation:
+      emblem-fly 600ms var(--ease-in-out) 1250ms both,
+      emblem-out 250ms var(--ease-out) 1800ms both;
+  }
+
+  html[data-intro='full']:not([data-intro-skipped]) .hero-emblem circle {
+    animation: emblem-ring 900ms var(--ease-in-out) 250ms both;
+  }
+
+  html[data-intro='full']:not([data-intro-skipped]) .hero-emblem-art {
+    animation: hero-fade 350ms var(--ease-out) 900ms both;
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  html[data-intro='full']:not([data-intro-skipped]) .hero-emblem {
+    --logo-h: 48px;
+    --logo-x: max(80px, calc((100vw - 1280px) / 2));
+    --logo-y: 36px;
+    --emblem-scale: 3;
+  }
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes emblem-fly {
+  from {
+    transform: translate(
+        calc(50vw - var(--logo-x) - var(--emblem-w) / 2),
+        calc(50vh - var(--logo-y) - var(--logo-h) / 2)
+      )
+      scale(var(--emblem-scale));
+  }
+}
+
+@keyframes emblem-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes emblem-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
 @keyframes hero-fade {
   from {
     opacity: 0;
@@ -151,8 +255,13 @@
   }
 }
 
+/* Words wait transparent as well as below the mask: accents above the mask (À) never show early. */
 @keyframes rise {
   from {
+    opacity: 0;
     transform: translateY(120%);
+  }
+  30% {
+    opacity: 1;
   }
 }

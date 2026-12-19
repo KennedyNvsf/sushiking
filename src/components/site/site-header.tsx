@@ -22,6 +22,7 @@ export function SiteHeader() {
 
   return (
     <header
+      data-site-header
       data-section={overHero ? 'dark' : undefined}
       className={cn(
         'fixed inset-x-0 top-0 z-40 transition duration-(--dur-base) ease-out motion-reduce:transition-none',

@@ -110,7 +110,7 @@ async function settleMotion(page: Page) {
     })
     await Promise.race([
       Promise.all(finite.map((animation) => animation.finished.catch(() => undefined))),
-      new Promise((resolve) => setTimeout(resolve, 3000)),
+      new Promise((resolve) => setTimeout(resolve, 6000)),
     ])
   })
   return async () => {

@@ -13,7 +13,8 @@ import { DeliveryLoop } from '../takeaway/delivery-loop'
 /**
  * Takeaway · Figma 37:522 (desktop) / 24:266 (mobile). The delivery illustration is composed from its
  * Figma parts at their exact positions and plays the 7 s loop (motion-spec §4c; DeliveryLoop).
- * Delivery rows become links once the listing URLs exist (tech-debt #20); logos are pending (#3).
+ * Delivery rows show the real Uber Eats and Bolt marks and become links once the listing URLs exist
+ * (tech-debt #20).
  */
 const t = home.takeaway
 
@@ -37,6 +38,17 @@ function Part({ src, className }: { src: (typeof scene)[number]['src']; classNam
       <Image src={`/images/home/takeaway/${part.src}.svg`} alt="" fill sizes="720px" />
     </span>
   )
+}
+
+// Real marks (Iconify, CC0 SVGs; docs/guides/images.md), in ink so they sit with the copy.
+const DELIVERY_LOGOS: Record<string, string> = {
+  'Uber Eats': '/images/home/takeaway/logos/ubereats.svg',
+  'Bolt Food': '/images/home/takeaway/logos/bolt.svg',
+}
+
+function DeliveryLogo({ label }: { label: string }) {
+  const src = DELIVERY_LOGOS[label]
+  return src ? <Image src={src} alt="" width={24} height={24} className="size-6" /> : null
 }
 
 const delivery = shell.footer.columns[1].links.filter((link) => link.label !== 'Instagram')
@@ -118,8 +130,10 @@ export function Takeaway() {
                   icon={
                     <span
                       aria-hidden="true"
-                      className="size-10 shrink-0 rounded-md border border-dashed border-border-subtle bg-surface"
-                    />
+                      className="flex size-10 shrink-0 items-center justify-center rounded-md bg-surface"
+                    >
+                      <DeliveryLogo label={link.label} />
+                    </span>
                   }
                   title={link.label}
                   subtitle={t.delivery}
@@ -146,7 +160,8 @@ export function Takeaway() {
             </li>
           </ul>
         </div>
-        <div className="reveal-right" style={stagger(1)}>
+        {/* The scene on its paper tile (motion-spec §4c). */}
+        <div className="reveal-right rounded-md bg-surface p-6 md:p-10" style={stagger(1)}>
           <DeliveryLoop label={t.illustrationAlt}>
             <Part src="house" />
             <Part src="ground" />

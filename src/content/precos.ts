@@ -31,8 +31,6 @@ export const precos = {
     overline: 'Como funciona',
     title: 'Tudo à vontade, menos as bebidas.',
     lead: 'O que o cardápio marca como incluído pode pedir as vezes que quiser. Bebidas e pratos extra pagam-se à parte, no fim.',
-    photoAlt:
-      'Seis pratos do rodízio: massa salteada, gyoza, rolinhos, frango com sésamo, espetadas e massa de arroz.',
     rows: [
       { label: 'Rondas', value: 'Sem limite' },
       { label: 'Tempo à mesa', value: 'Sem limite' },

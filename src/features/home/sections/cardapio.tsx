@@ -7,14 +7,14 @@ import { home } from '@/content/home'
 import { cn } from '@/lib/cn'
 
 import { CardapioCarousel } from '../cardapio/carousel'
-import { DishPage, PAGES, pageNumber, PhotoPage } from '../cardapio/pages'
+import { DishPage, PAGES, pageNumber } from '../cardapio/pages'
 import { stagger } from '@/components/reveal/stagger'
 
 /**
- * O cardápio · Figma 36:414 (desktop) / 41:608 (mobile). The menu sits open on page 01; the index
- * (or ← →) changes the page with a fade, scrolling never does (lead, 19 Dec, replacing the
- * scroll-turned booklet of motion-spec §4). In view, the index slides in from the left, staggered,
- * and the menu from the right. Below 1024 px: the carousel with category chips.
+ * O cardápio · Figma 36:414 (desktop) / 41:608 (mobile). Desktop keeps the phone/tablet look (lead,
+ * 19 Dec): the index on the left, the active category's menu card filling the right half (no photo
+ * page). The index (or ← →) changes the card with a fade; scrolling never does. In view, the index
+ * slides in from the left, staggered, and the card from the right. Below 1024 px: the carousel.
  */
 const t = home.cardapio
 const snappy = { type: 'spring', duration: 0.35, bounce: 0 } as const
@@ -49,7 +49,7 @@ export function Cardapio() {
       aria-labelledby="home-cardapio-title"
       className="px-6 py-22 md:px-12 lg:px-20 lg:py-24 wide:py-40"
     >
-      <div className="mx-auto flex w-full max-w-320 flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 wide:grid-cols-[440fr_784fr] wide:gap-24">
+      <div className="mx-auto flex w-full max-w-320 flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 wide:gap-24">
         <div className="flex flex-col gap-7">
           <p className="reveal-left text-overline text-brand-gold-text" style={stagger(0)}>
             {t.overline}
@@ -134,82 +134,31 @@ export function Cardapio() {
           className="reveal-right hidden min-w-0 lg:block"
           style={stagger(2)}
         >
-          <Scaled>
-            <Spread active={active} />
-          </Scaled>
-          <p className="mt-2 text-caption text-fg-muted lg:pl-[50%]">{t.disclaimer}</p>
+          <MenuCard active={active} />
+          <p className="mt-3 text-caption text-fg-muted">{t.disclaimer}</p>
         </div>
       </div>
     </section>
   )
 }
 
-/** The open menu: photo and dish page of the active category; changing page fades between them. */
-function Spread({ active }: { active: number }) {
+/** The active category's menu card (the carousel's card, at half the section); fades between pages. */
+function MenuCard({ active }: { active: number }) {
   const page = PAGES[active]
   if (!page) return null
   return (
-    <div className="relative h-155 w-196">
-      {/* Page edges under the right page (Figma 36:451–453). */}
-      {['top-6.5 left-101', 'top-6 left-100', 'top-5.5 left-99'].map((position) => (
-        <div
-          key={position}
-          aria-hidden="true"
-          className={`absolute h-145 w-98 rounded-xs border border-border-subtle bg-surface ${position}`}
-        />
-      ))}
-      <AnimatePresence initial={false}>
+    <div className="relative overflow-hidden rounded-sm border border-border-subtle bg-surface">
+      <AnimatePresence initial={false} mode="wait">
         <motion.div
           key={page.slug}
-          className="absolute inset-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
         >
-          <div className="absolute top-5 left-0 h-145 w-98 overflow-hidden rounded-xs shadow-booklet">
-            <PhotoPage page={page} eager={active === 0} />
-          </div>
-          <div className="absolute top-5 left-98 h-145 w-98 overflow-hidden rounded-xs shadow-booklet">
-            <DishPage page={page} index={active} />
-          </div>
+          <DishPage page={page} index={active} className="min-h-120 px-10 pt-12 pb-9 wide:px-12" />
         </motion.div>
       </AnimatePresence>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-5 left-1/2 h-145 w-7 -translate-x-1/2 bg-linear-to-r from-transparent via-black/15 to-transparent"
-      />
-    </div>
-  )
-}
-
-/**
- * The menu is a fixed 784 × 620 composition (Figma 36:450). Narrower columns (1024–1439 px) get it
- * scaled to fit. Until measured, the box clips so the server HTML never overflows a narrow column.
- */
-function Scaled({ children }: { children: React.ReactNode }) {
-  const box = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState<number | null>(null)
-  useEffect(() => {
-    const element = box.current
-    if (!element) return
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setScale(Math.min(1, entry.contentRect.width / 784))
-    })
-    observer.observe(element)
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
-  return (
-    <div
-      ref={box}
-      className={cn('w-full', scale === null && 'overflow-x-clip')}
-      style={{ height: 620 * (scale ?? 1) }}
-    >
-      <div className="origin-top-left" style={{ transform: `scale(${scale ?? 1})`, width: 784 }}>
-        {children}
-      </div>
     </div>
   )
 }
