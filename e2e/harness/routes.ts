@@ -13,6 +13,7 @@ export const routes = [
   { path: '/', name: 'Home' },
   { path: '/precos', name: 'Preços' },
   { path: '/cardapio', name: 'Cardápio' },
+  { path: '/contactos', name: 'Contactos' },
   // Component showcase (#2): every base component and state, light and dark band.
   // 404 in production, so run the harness against local builds or previews.
   { path: '/dev/ui', name: 'Componentes base' },
