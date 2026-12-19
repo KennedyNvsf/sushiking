@@ -49,6 +49,9 @@ Sentry's own server-side data scrubbing stays on as a second layer.
 - `connect-src`: our origin, Sentry's EU ingest, and Supabase (REST + `wss://` Realtime) when
   `NEXT_PUBLIC_SUPABASE_URL` is set at build time.
 - `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`.
+- `upgrade-insecure-requests` only when `NEXT_PUBLIC_SITE_URL` is https (Vercel). Local and CI
+  production builds run on `http://localhost`, where WebKit would upgrade every asset request to
+  https and load no CSS, fonts or images.
 - No `report-uri`: violation reports include the page URL, and `/mesa/<token>` URLs must not leave
   the site.
 - Vercel's preview toolbar (`vercel.live`) is blocked on previews by this policy; that is expected.

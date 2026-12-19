@@ -10,6 +10,7 @@ const securityHeaders = [
     value: buildCsp({
       isDev: process.env.NODE_ENV === 'development',
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
     }),
   },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },

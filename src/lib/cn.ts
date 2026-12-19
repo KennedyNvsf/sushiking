@@ -25,6 +25,8 @@ const TEXT_STYLES = [
   'caption',
   'price-xl',
   'price-l',
+  'price-m',
+  'price-s',
   'kitchen-table',
   'kitchen-item',
 ]

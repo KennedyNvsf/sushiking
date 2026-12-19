@@ -10,13 +10,20 @@ const directive = (csp: string, name: string) =>
 
 describe('buildCsp', () => {
   it('locks production down to our origin, Sentry and no framing', () => {
-    const csp = buildCsp({ isDev: false })
+    const csp = buildCsp({ isDev: false, siteUrl: 'https://sushiking.pt' })
     expect(directive(csp, 'default-src')).toBe("'self'")
     expect(directive(csp, 'script-src')).toBe("'self' 'unsafe-inline'")
     expect(directive(csp, 'connect-src')).toBe(`'self' ${SENTRY_INGEST}`)
     expect(directive(csp, 'frame-ancestors')).toBe("'none'")
     expect(directive(csp, 'object-src')).toBe("'none'")
     expect(csp).toContain('upgrade-insecure-requests')
+  })
+
+  it('does not upgrade requests on an http site (local and CI production builds)', () => {
+    expect(buildCsp({ isDev: false, siteUrl: 'http://localhost:3000' })).not.toContain(
+      'upgrade-insecure-requests',
+    )
+    expect(buildCsp({ isDev: false })).not.toContain('upgrade-insecure-requests')
   })
 
   it('allows Supabase REST and Realtime when the URL is known', () => {

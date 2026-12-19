@@ -41,6 +41,20 @@
   font-weight: 400;
 }
 
+/* Prices at the hero rail's sizes (Figma 55:571 at 22 px, 83:9 at 15 px), in Jost Regular with
+ * tabular numbers (CLAUDE.md: all prices). The tokens.css styles at these sizes (text-h4, text-label)
+ * are Medium, and their `font` shorthand overrides a separate weight or numeric utility. */
+@utility text-price-m {
+  font: 400 22px/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-price-s {
+  font: 400 15px/1.2 var(--font-sans);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Toast width from Figma 23:72 (420 px). Sonner reads --width and goes full-width on phones. */
 [data-sonner-toaster] {
   --width: 420px;
@@ -67,4 +81,28 @@ html {
   html {
     scroll-padding-bottom: calc(var(--spacing) * 19);
   }
+}
+
+/* Motion durations the spec names but tokens.css lacks: the Preços photo unveil (motion-spec §3
+ * row 2, 900 ms). */
+:root {
+  --dur-unveil: 900ms;
+}
+
+/* Figma's desktop frames are 1440 wide (CLAUDE.md breakpoints 390 / 768 / 1024 / 1440). Editorial
+ * splits that need the full 1440 use `wide:`; below it they stack. */
+@theme {
+  --breakpoint-wide: 90rem;
+}
+
+/* Design values that Figma uses but tokens.css doesn't define yet (tech-debt: ask design to add
+ * them as variables). Named here once instead of as bracket values in components. */
+@theme {
+  /* Cardápio booklet pages (Home 36:454, 36:457). */
+  --shadow-booklet: 0 24px 48px -8px rgb(18 17 16 / 0.18);
+  /* Phone mock-up (Home 37:463) and table QR tent (58:85). */
+  --shadow-phone: 0 30px 60px -10px rgb(26 20 13 / 0.1);
+  --shadow-tent: 0 12px 24px -6px rgb(0 0 0 / 0.06);
+  --radius-phone: 44px;
+  --radius-phone-screen: 34px;
 }
