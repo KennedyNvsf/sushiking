@@ -89,11 +89,44 @@ async function checkHeaderOverDarkBand(
   }
 }
 
+/**
+ * axe audits the settled page. Pages reveal content as it scrolls in (fades, slides), and axe
+ * scrolls while it works, so it would measure text half-way through a fade. Before the scan every
+ * reveal is shown, transitions are switched off and finite animations (the hero's load stagger) are
+ * let finish. The override is removed afterwards, so later checks (reduced motion) see the real CSS.
+ */
+async function settleMotion(page: Page) {
+  const style = await page.addStyleTag({
+    content:
+      '*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }',
+  })
+  await page.evaluate(async () => {
+    for (const section of Array.from(document.querySelectorAll('[data-reveal]'))) {
+      section.setAttribute('data-revealed', '')
+    }
+    const finite = document.getAnimations().filter((animation) => {
+      const end = animation.effect?.getComputedTiming().endTime
+      return animation.playState === 'running' && typeof end === 'number' && Number.isFinite(end)
+    })
+    await Promise.race([
+      Promise.all(finite.map((animation) => animation.finished.catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ])
+  })
+  return async () => {
+    await style.evaluate((element) => {
+      element.parentNode?.removeChild(element)
+    })
+  }
+}
+
 export async function checkAxe(page: Page): Promise<string[]> {
+  const restore = await settleMotion(page)
   const header = await checkHeaderOverDarkBand(page)
   const builder = new AxeBuilder({ page }).withTags(AXE_TAGS)
   if (header.overHero) builder.exclude(SITE_HEADER)
   const { violations } = await builder.analyze()
+  await restore()
   return [
     ...header.problems,
     ...violations.map((violation) => {

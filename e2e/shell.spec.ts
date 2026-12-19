@@ -122,6 +122,7 @@ test.describe('reserve bar and scroll behaviour', () => {
       'normal motion, chromium',
     )
     await page.goto('/')
+    await page.locator('html[data-shell-ready]').waitFor({ state: 'attached' })
     const header = page.locator('header')
     await page.mouse.wheel(0, 400)
     await expect
@@ -136,6 +137,7 @@ test.describe('reserve bar and scroll behaviour', () => {
   test('with reduced motion the header never hides', async ({ page }, testInfo) => {
     test.skip(testInfo.project.use.reducedMotion !== 'reduce', 'reduced-motion project only')
     await page.goto('/')
+    await page.locator('html[data-shell-ready]').waitFor({ state: 'attached' })
     await page.mouse.wheel(0, 400)
     await page.waitForTimeout(400)
     expect(
