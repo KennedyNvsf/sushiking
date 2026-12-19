@@ -9,21 +9,25 @@ import { cn } from '@/lib/cn'
 import { Logo } from './logo'
 import { MobileMenu } from './mobile-menu'
 import { NavLinks } from './nav-links'
+import { useDarkBand } from './dark-band'
 import { useScrollChrome } from './use-scroll-chrome'
 
 /**
  * Nav / Desktop 89:190 (≥ 1024 px) and Nav / Mobile 89:202. Over a page's dark hero the header is
  * transparent and takes the dark-section colours (Figma: "renders light automatically"); once the
  * hero has gone it turns solid (canvas + hairline, a state Figma doesn't draw: design gap). It
- * slides away on scroll down and returns on scroll up; with reduced motion it never moves.
+ * slides away on scroll down and returns on scroll up; with reduced motion it never moves. Over a
+ * page's dark band (setDarkBand) the solid header takes the dark palette too.
  */
 export function SiteHeader() {
   const { overHero, hidden } = useScrollChrome()
+  // A dark band under the solid header (Cardápio 07–08) recolours it with the same tokens.
+  const darkBand = useDarkBand()
 
   return (
     <header
       data-site-header
-      data-section={overHero ? 'dark' : undefined}
+      data-section={overHero || darkBand ? 'dark' : undefined}
       className={cn(
         'fixed inset-x-0 top-0 z-40 transition duration-(--dur-base) ease-out motion-reduce:transition-none',
         overHero
