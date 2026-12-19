@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "menu_categories": {
+            "contact_messages": {
+                  Row: {
+                    "archived_at": string | null,"consent_at": string,"created_at": string,"email": string | null,"event_date": string | null,"id": string,"message": string,"name": string,"party_size": number | null,"phone": string,"subject": Database["public"]['Enums']["contact_subject"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"consent_at": string,"created_at"?: string,"email"?: string | null,"event_date"?: string | null,"id"?: string,"message": string,"name": string,"party_size"?: number | null,"phone": string,"subject": Database["public"]['Enums']["contact_subject"]
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"consent_at"?: string,"created_at"?: string,"email"?: string | null,"event_date"?: string | null,"id"?: string,"message"?: string,"name"?: string,"party_size"?: number | null,"phone"?: string,"subject"?: Database["public"]['Enums']["contact_subject"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"menu_categories": {
                   Row: {
                     "created_at": string,"description": string | null,"id": string,"name": string,"position": number,"slug": string,"updated_at": string
                   }
@@ -57,16 +71,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "count": number,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"key": string,"window_start": string
+                  }
+                  Update: {
+                    "count"?: number,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "submit_contact_message":
+{ Args: { "p_client_key": string,"p_consent": boolean,"p_email"?: string,"p_event_date"?: string,"p_message": string,"p_name": string,"p_party_size"?: number,"p_phone": string,"p_subject": Database["public"]['Enums']["contact_subject"] }; Returns: string
+                           }
           }
           Enums: {
-            "menu_item_type": "incluido"|"extra"|"bebida"
+            "contact_subject": "grupo"|"evento"|"outro","menu_item_type": "incluido"|"extra"|"bebida"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -186,7 +216,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "menu_item_type": ["incluido", "extra", "bebida"]
+            "contact_subject": ["grupo", "evento", "outro"],"menu_item_type": ["incluido", "extra", "bebida"]
           }
         }
 } as const

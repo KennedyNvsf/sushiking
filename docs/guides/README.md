@@ -17,3 +17,4 @@ Walkthroughs written with each pull request, by topic (not by ticket). Every gui
 | [home.md](home.md)                           | The Home page: sections, responsive approach, the live "Hoje" line, prices, changing content           |
 | [precos.md](precos.md)                       | The Preços page: one source of truth for prices, the muted video and its pause control, reveals        |
 | [cardapio.md](cardapio.md)                   | The Cardápio page: paging by scroll or click, the hash, dark categories and header, the dish view      |
+| [contactos.md](contactos.md)                 | The Contactos page: details, the Grupos e eventos form, the Server Action, rate limit and honeypot     |

@@ -85,3 +85,28 @@ const menu = await getMenu() // cached ('use cache', tag 'menu', cacheLife 'hour
 - The QR app must **not** use `getMenu()` for ordering: guests need live availability, so #13
   reads uncached.
 - `formatPrice(890)` → `8,90 €` (pt-PT). Prices are set in Jost Regular with tabular numbers.
+
+## Contact messages (ticket #11)
+
+Migration `20261219120000_contact_messages.sql`, tests `020_contact_messages.test.sql`.
+
+- **`contact_messages`**: subject (`grupo | evento | outro`), name, phone (E.164), optional event
+  date, party size and email, message (≤ 500), `consent_at`, `created_at`, `archived_at`. The hard
+  limits are check constraints, so they hold whatever calls the database.
+- **Writes only through `submit_contact_message(...)`** (security definer, granted to `anon`). In
+  one transaction it checks consent, the client key and that the date is not in the past
+  (Lisbon), counts the rate limit and inserts. Errors: `P0429` rate limited, `22023` invalid
+  input, `23514` a constraint.
+- **Rate limits** in `rate_limits (key, window_start, count)`, fixed windows via
+  `private.hit_rate_limit()`: 3 per client per 10 minutes and 30 per hour in total. The client
+  key is a SHA-256 of the IP made by the Server Action; raw IPs are never stored. Later tickets
+  reuse the same table and function for bookings and rounds.
+- **Reading**: RLS lets only `authenticated` users whose JWT has `staff_role = gerente` select and
+  set `archived_at` (column grant). `private.staff_role()` reads the claim; the custom access
+  token hook that sets it arrives with staff auth (#16). Until then nobody can read messages
+  through the API, which is the safe default.
+- **Retention (ADR-008)**: pg_cron job `purge-contact-messages` runs daily at 03:15 UTC and calls
+  `private.purge_contact_messages()`: messages older than 30 days and rate-limit windows older
+  than a day are deleted.
+- The `private` schema holds helpers that the API does not expose (it is not in
+  `api.schemas`).

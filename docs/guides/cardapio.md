@@ -40,6 +40,7 @@ public/images/cardapio/                       dish video and poster (docs/guides
      or a shared link scrolls to that category's step (`CATEGORY_OPENED` / `popstate`), never the
      hash we replace ourselves while scrolling.
    - **Phones, tablets and short windows**: the hash alone decides; the page scrolls normally.
+     Tablets (768–1023) show no category photo (lead, 19 Dec); phones and desktop do.
 4. **Dark categories.** From Sobremesas (`DARK_FROM_SLUG`) the section gets
    `data-section="dark"`, so every token flips and the background crossfades (400 ms). An
    IntersectionObserver checks whether the stage is behind the header; when both are true,

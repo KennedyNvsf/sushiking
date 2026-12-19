@@ -29,6 +29,16 @@ test.describe('phones: chips', () => {
   })
 })
 
+test.describe('tablets', () => {
+  test.use({ viewport: { width: 834, height: 1112 }, hasTouch: true })
+
+  test('the category photo is hidden on tablets only (lead, 19 Dec)', async ({ page }) => {
+    await page.goto('/cardapio')
+    await expect(heading(page)).toContainText('Entradas')
+    await expect(page.locator('#cardapio-category img')).toBeHidden()
+  })
+})
+
 test.describe('desktop: pinned stage', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
