@@ -16,3 +16,4 @@ Walkthroughs written with each pull request, by topic (not by ticket). Every gui
 | [database.md](database.md)                   | Migrations, RLS and privileges, pgTAP, generated types (CI drift check), the menu schema and getMenu() |
 | [home.md](home.md)                           | The Home page: sections, responsive approach, the live "Hoje" line, prices, changing content           |
 | [precos.md](precos.md)                       | The Preços page: one source of truth for prices, the muted video and its pause control, reveals        |
+| [cardapio.md](cardapio.md)                   | The Cardápio page: paging by scroll or click, the hash, dark categories and header, the dish view      |
