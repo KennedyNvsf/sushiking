@@ -6,7 +6,7 @@ import { home } from '@/content/home'
 import { prices } from '@/content/prices'
 import { formatHours, restaurant } from '@/content/restaurant'
 
-import { stagger } from '../reveal/stagger'
+import { stagger } from '@/components/reveal/stagger'
 
 /**
  * Preços · Figma 35:427 (desktop) / 24:172 (mobile). Reveal (lead, 19 Dec): the photo fades in and the

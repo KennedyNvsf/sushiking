@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn'
 
 import { CardapioCarousel } from '../cardapio/carousel'
 import { DishPage, PAGES, pageNumber, PhotoPage } from '../cardapio/pages'
-import { stagger } from '../reveal/stagger'
+import { stagger } from '@/components/reveal/stagger'
 
 /**
  * O cardápio · Figma 36:414 (desktop) / 41:608 (mobile). The menu sits open on page 01; the index

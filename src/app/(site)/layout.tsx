@@ -1,3 +1,5 @@
+import { RevealObserver } from '@/components/reveal/reveal-observer'
+import '@/components/reveal/reveal.css'
 import { ReserveBar } from '@/components/site/reserve-bar'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
@@ -18,6 +20,7 @@ export default function SiteLayout({ children }: LayoutProps<'/'>) {
       </main>
       <SiteFooter />
       <ReserveBar />
+      <RevealObserver />
     </div>
   )
 }

@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button'
 import { DividerList, DividerRow } from '@/components/ui/divider-row'
 import { home } from '@/content/home'
 
-import { RevealRing } from '../reveal/reveal-ring'
-import { RiseText } from '../reveal/rise-text'
-import { stagger } from '../reveal/stagger'
+import { RevealRing } from '@/components/reveal/reveal-ring'
+import { RiseText } from '@/components/reveal/rise-text'
+import { stagger } from '@/components/reveal/stagger'
 
 /**
  * Reservar · Figma 37:418 (desktop) / 24:203 (mobile). Figma shows the live picker here; until the
