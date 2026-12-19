@@ -41,9 +41,13 @@ function FooterLink({ link }: { link: ShellLink }) {
 
 export function SiteFooter() {
   return (
-    <footer data-section="dark" className="px-6 pt-16 pb-14 md:px-20 md:pt-20">
+    <footer data-section="dark" className="px-6 pt-16 pb-14 md:px-12 md:pt-20 lg:px-20">
       <div className="mx-auto flex max-w-320 flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
-        <Link href="/" aria-label={shell.logoLabel} className="relative block h-33 w-37.5 shrink-0">
+        <Link
+          href="/"
+          aria-label={shell.logoLabel}
+          className="relative -ml-2.75 block h-33 w-37.5 shrink-0 lg:ml-0"
+        >
           {lockupParts.map((part) => (
             <span key={part.src} className="absolute" style={{ inset: part.inset }}>
               <Image src={part.src} alt="" fill sizes="150px" />
@@ -52,7 +56,7 @@ export function SiteFooter() {
         </Link>
 
         <nav aria-label={shell.footer.label}>
-          <ul className="flex flex-wrap gap-x-16 gap-y-10">
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-3 md:gap-x-16 lg:flex">
             {shell.footer.columns.map((column) => (
               <li key={column.title} className="flex flex-col md:gap-2.5">
                 <h2 className="pb-1 text-overline text-fg-muted md:pb-0">{column.title}</h2>
@@ -68,7 +72,9 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <p className="text-caption text-fg-muted">{shell.footer.credit}</p>
+        <p className="border-t border-border-subtle pt-6 text-caption text-fg-muted lg:border-0 lg:pt-0">
+          {shell.footer.credit}
+        </p>
       </div>
     </footer>
   )
