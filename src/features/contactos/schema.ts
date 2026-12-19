@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 import { contactos } from '@/content/contactos'
+import { toE164 } from '@/lib/phone/e164'
+import { lisbonToday } from '@/lib/time/lisbon'
 
 /**
  * The "Grupos e eventos" form (ticket #11). One schema for the browser (React Hook Form) and the
@@ -12,27 +14,6 @@ export const CONTACT_SUBJECTS = ['grupo', 'evento', 'outro'] as const
 export type ContactSubject = (typeof CONTACT_SUBJECTS)[number]
 
 export const MESSAGE_MAX = 500
-
-/**
- * Portuguese mobile and landline numbers written any common way ("912 345 678", "+351912345678",
- * "00351 252 217 286") become E.164. Other countries must start with + or 00. Null when invalid.
- */
-export function toE164(raw: string): string | null {
-  const compact = raw.replace(/[\s().-]/g, '')
-  let digits: string
-  if (compact.startsWith('+')) digits = compact.slice(1)
-  else if (compact.startsWith('00')) digits = compact.slice(2)
-  else if (/^[239]\d{8}$/.test(compact)) digits = `351${compact}`
-  else return null
-  if (!/^[1-9]\d{7,14}$/.test(digits)) return null
-  if (digits.startsWith('351') && !/^351[239]\d{8}$/.test(digits)) return null
-  return `+${digits}`
-}
-
-/** "YYYY-MM-DD" for today in Lisbon (the restaurant's day, not the visitor's or UTC). */
-export function lisbonToday(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(now)
-}
 
 export const contactSchema = z.object({
   subject: z.enum(CONTACT_SUBJECTS, { error: e.subject }),
