@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 
 import { home } from '@/content/home'
-import { RevealObserver } from '@/features/home/reveal/reveal-observer'
-import '@/features/home/reveal/reveal.css'
 import { Cardapio } from '@/features/home/sections/cardapio'
 import { FeitoNaHora } from '@/features/home/sections/feito-na-hora'
 import { Hero } from '@/features/home/sections/hero'
@@ -31,7 +29,6 @@ export default function HomePage() {
       <PecaNaMesa />
       <Takeaway />
       <Horario />
-      <RevealObserver />
     </>
   )
 }

@@ -5,8 +5,8 @@ import { TextLink } from '@/components/ui/text-link'
 import { home } from '@/content/home'
 import { directionsUrl, formatHours, restaurant } from '@/content/restaurant'
 
-import { RiseText } from '../reveal/rise-text'
-import { stagger } from '../reveal/stagger'
+import { RiseText } from '@/components/reveal/rise-text'
+import { stagger } from '@/components/reveal/stagger'
 
 /**
  * Horário e localização · Figma 37:535 (desktop) / 24:279 (mobile). The map panel waits for the

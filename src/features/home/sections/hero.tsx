@@ -8,8 +8,8 @@ import { prices } from '@/content/prices'
 import { formatPrice } from '@/features/cardapio/menu'
 
 import { HeroIntro } from '../hero-intro'
-import { RiseText } from '../reveal/rise-text'
-import { stagger } from '../reveal/stagger'
+import { RiseText } from '@/components/reveal/rise-text'
+import { stagger } from '@/components/reveal/stagger'
 import { TodayStatus } from '../today-status'
 
 /**

@@ -7,7 +7,7 @@ import { restaurant } from '@/content/restaurant'
 import { shell } from '@/content/shell'
 import { cn } from '@/lib/cn'
 
-import { stagger } from '../reveal/stagger'
+import { stagger } from '@/components/reveal/stagger'
 import { DeliveryLoop } from '../takeaway/delivery-loop'
 
 /**

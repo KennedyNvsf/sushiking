@@ -15,3 +15,4 @@ Walkthroughs written with each pull request, by topic (not by ticket). Every gui
 | [observability.md](observability.md)         | Sentry errors without personal data, the Content-Security-Policy, how to check both                    |
 | [database.md](database.md)                   | Migrations, RLS and privileges, pgTAP, generated types (CI drift check), the menu schema and getMenu() |
 | [home.md](home.md)                           | The Home page: sections, responsive approach, the live "Hoje" line, prices, changing content           |
+| [precos.md](precos.md)                       | The Preços page: one source of truth for prices, the muted video and its pause control, reveals        |

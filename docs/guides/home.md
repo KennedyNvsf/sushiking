@@ -57,7 +57,7 @@ for 768/1024 frames.
 
 How it fits together:
 
-- **Reveals** (`reveal/`): sections marked `data-reveal` get `data-revealed` once, when they enter the
+- **Reveals** (`src/components/reveal/`, shared by every page; mounted in the site layout): sections marked `data-reveal` get `data-revealed` once, when they enter the
   viewport (`RevealObserver`). `reveal.css` hides content only after the observer has mounted
   (`html[data-reveal-ready]`) and only without reduced motion, so the page is complete with
   JavaScript off. Classes: `reveal-left`, `reveal-right`, `reveal-up`, `reveal-fade-in`, and
