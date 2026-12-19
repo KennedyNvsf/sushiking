@@ -1,11 +1,31 @@
-import { home } from '@/content/home'
+import type { Metadata } from 'next'
 
-/** Placeholder until ticket #4 builds Home from Figma 35:401 / 24:149. */
+import { home } from '@/content/home'
+import { Cardapio } from '@/features/home/sections/cardapio'
+import { FeitoNaHora } from '@/features/home/sections/feito-na-hora'
+import { Hero } from '@/features/home/sections/hero'
+import { Horario } from '@/features/home/sections/horario'
+import { PecaNaMesa } from '@/features/home/sections/peca-na-mesa'
+import { Precos } from '@/features/home/sections/precos'
+import { Reservar } from '@/features/home/sections/reservar'
+import { Salao } from '@/features/home/sections/salao'
+import { Takeaway } from '@/features/home/sections/takeaway'
+
+export const metadata: Metadata = { title: home.meta.title }
+
+/** Home · Figma 35:401 (desktop) / 24:149 (mobile). Section order from handoff §6. */
 export default function HomePage() {
   return (
-    <section className="flex flex-col justify-center gap-6 px-6 py-24 md:px-20">
-      <h1 className="font-serif text-mobile-h1 md:text-h1">{home.heading}</h1>
-      <p className="text-fg-muted text-body-l">{home.lead}</p>
-    </section>
+    <>
+      <Hero />
+      <Precos />
+      <FeitoNaHora />
+      <Cardapio />
+      <Salao />
+      <Reservar />
+      <PecaNaMesa />
+      <Takeaway />
+      <Horario />
+    </>
   )
 }

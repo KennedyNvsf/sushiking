@@ -41,36 +41,35 @@ function FooterLink({ link }: { link: ShellLink }) {
 
 export function SiteFooter() {
   return (
-    <footer
-      data-section="dark"
-      className="flex flex-col gap-12 px-6 pt-16 pb-14 md:px-20 md:pt-20 lg:flex-row lg:items-start lg:justify-between"
-    >
-      <Link href="/" aria-label={shell.logoLabel} className="relative block h-33 w-37.5 shrink-0">
-        {lockupParts.map((part) => (
-          <span key={part.src} className="absolute" style={{ inset: part.inset }}>
-            <Image src={part.src} alt="" fill sizes="150px" />
-          </span>
-        ))}
-      </Link>
-
-      <nav aria-label={shell.footer.label}>
-        <ul className="flex flex-wrap gap-x-16 gap-y-10">
-          {shell.footer.columns.map((column) => (
-            <li key={column.title} className="flex flex-col md:gap-2.5">
-              <h2 className="pb-1 text-overline text-fg-muted md:pb-0">{column.title}</h2>
-              <ul className="flex flex-col md:gap-2.5">
-                {column.links.map((link) => (
-                  <li key={link.label}>
-                    <FooterLink link={link} />
-                  </li>
-                ))}
-              </ul>
-            </li>
+    <footer data-section="dark" className="px-6 pt-16 pb-14 md:px-20 md:pt-20">
+      <div className="mx-auto flex max-w-320 flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
+        <Link href="/" aria-label={shell.logoLabel} className="relative block h-33 w-37.5 shrink-0">
+          {lockupParts.map((part) => (
+            <span key={part.src} className="absolute" style={{ inset: part.inset }}>
+              <Image src={part.src} alt="" fill sizes="150px" />
+            </span>
           ))}
-        </ul>
-      </nav>
+        </Link>
 
-      <p className="text-caption text-fg-muted">{shell.footer.credit}</p>
+        <nav aria-label={shell.footer.label}>
+          <ul className="flex flex-wrap gap-x-16 gap-y-10">
+            {shell.footer.columns.map((column) => (
+              <li key={column.title} className="flex flex-col md:gap-2.5">
+                <h2 className="pb-1 text-overline text-fg-muted md:pb-0">{column.title}</h2>
+                <ul className="flex flex-col md:gap-2.5">
+                  {column.links.map((link) => (
+                    <li key={link.label}>
+                      <FooterLink link={link} />
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <p className="text-caption text-fg-muted">{shell.footer.credit}</p>
+      </div>
     </footer>
   )
 }

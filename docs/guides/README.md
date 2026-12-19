@@ -14,3 +14,4 @@ Walkthroughs written with each pull request, by topic (not by ticket). Every gui
 | [release.md](release.md)                     | The release guard: what blocks launch, how to mark it, how to run it                                   |
 | [observability.md](observability.md)         | Sentry errors without personal data, the Content-Security-Policy, how to check both                    |
 | [database.md](database.md)                   | Migrations, RLS and privileges, pgTAP, generated types (CI drift check), the menu schema and getMenu() |
+| [home.md](home.md)                           | The Home page: sections, responsive approach, the live "Hoje" line, prices, changing content           |

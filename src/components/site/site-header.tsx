@@ -32,7 +32,7 @@ export function SiteHeader() {
         hidden && '-translate-y-full',
       )}
     >
-      <div className="flex h-12 items-center justify-between gap-8 lg:h-14">
+      <div className="mx-auto flex h-12 max-w-320 items-center justify-between gap-8 lg:h-14">
         <Logo />
         <nav aria-label={shell.nav.label} className="hidden lg:block">
           <NavLinks className="flex items-center gap-10 text-label text-fg" />
