@@ -58,6 +58,31 @@
     transition-delay: 300ms;
   }
 
+  /* Controls inside a revealed panel rise one after another (spec §3 row 6: 30 ms stagger). */
+  [data-reveal] .reveal-stagger > * {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+    transition-delay: 380ms;
+  }
+
+  [data-reveal] .reveal-stagger > :nth-child(2) {
+    transition-delay: 410ms;
+  }
+
+  [data-reveal] .reveal-stagger > :nth-child(3) {
+    transition-delay: 440ms;
+  }
+
+  [data-reveal] .reveal-stagger > :nth-child(4) {
+    transition-delay: 470ms;
+  }
+
+  html[data-reveal-ready] [data-reveal]:not([data-revealed], :focus-within) .reveal-stagger > * {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
   html[data-reveal-ready] [data-reveal]:not([data-revealed]) .rise-word {
     transform: translateY(120%);
   }

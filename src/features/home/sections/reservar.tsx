@@ -21,13 +21,14 @@ const t = home.reservar
 export function Reservar() {
   return (
     <section
+      id="home-reservar"
       data-reveal
       aria-labelledby="home-reservar-title"
       className="px-6 py-22 md:px-12 lg:px-20 lg:py-24 wide:py-40"
     >
       <div className="mx-auto flex max-w-320 flex-col gap-7 lg:grid lg:grid-cols-[440fr_744fr] lg:items-start lg:gap-12 wide:gap-24">
         <div className="flex flex-col gap-3.5 lg:gap-5">
-          <RevealRing className="size-6 text-brand-gold lg:size-7" />
+          <RevealRing id="home-reservar-ring" className="size-6 text-brand-gold lg:size-7" />
           <p className="text-overline text-brand-gold-text">{t.overline}</p>
           <h2 id="home-reservar-title" className="font-serif text-mobile-h1 text-fg lg:text-h1">
             <RiseText lines={[t.title]} />
@@ -42,16 +43,18 @@ export function Reservar() {
           />
         </div>
         <div className="reveal-fade flex flex-col gap-7 rounded-md border border-border-subtle bg-surface p-6 md:max-w-150 lg:max-w-none lg:p-12">
-          <DividerList>
+          <DividerList className="reveal-stagger">
             {t.steps.map((step) => (
               <DividerRow key={step.label} label={step.label}>
                 {step.value}
               </DividerRow>
             ))}
           </DividerList>
-          <Button asChild className="self-start">
-            <Link href={t.cta.href}>{t.cta.label}</Link>
-          </Button>
+          <div className="reveal-stagger self-start">
+            <Button asChild>
+              <Link href={t.cta.href}>{t.cta.label}</Link>
+            </Button>
+          </div>
         </div>
       </div>
     </section>

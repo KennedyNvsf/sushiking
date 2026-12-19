@@ -7,10 +7,12 @@ import { restaurant } from '@/content/restaurant'
 import { shell } from '@/content/shell'
 import { cn } from '@/lib/cn'
 
+import { DeliveryLoop } from '../takeaway/delivery-loop'
+
 /**
- * Takeaway · Figma 37:522 (desktop) / 24:266 (mobile). Static frame of the delivery illustration,
- * composed from its Figma parts at their exact positions (the 7 s loop is #18). Delivery rows become
- * links once the listing URLs exist (tech-debt #20); the logos are pending (tech-debt #3).
+ * Takeaway · Figma 37:522 (desktop) / 24:266 (mobile). The delivery illustration is composed from its
+ * Figma parts at their exact positions and plays the 7 s loop (motion-spec §4c; DeliveryLoop).
+ * Delivery rows become links once the listing URLs exist (tech-debt #20); logos are pending (#3).
  */
 const t = home.takeaway
 
@@ -25,6 +27,16 @@ const scene = [
   { src: 'receiving-person', inset: '39% 17.22% 17.14% 62.25%' },
   { src: 'handover-food-bag', inset: '49.78% 35.56% 39.46% 57.08%' },
 ] as const
+
+function Part({ src, className }: { src: (typeof scene)[number]['src']; className?: string }) {
+  const part = scene.find((item) => item.src === src)
+  if (!part) return null
+  return (
+    <span className={cn('absolute', className)} style={{ inset: part.inset }}>
+      <Image src={`/images/home/takeaway/${part.src}.svg`} alt="" fill sizes="720px" />
+    </span>
+  )
+}
 
 const delivery = shell.footer.columns[1].links.filter((link) => link.label !== 'Instagram')
 
@@ -109,7 +121,15 @@ export function Takeaway() {
             ))}
             <li>
               <Row
-                icon={<MaskIcon src="/ui/pickup.svg" className="size-10 text-fg" />}
+                icon={
+                  <Image
+                    src="/ui/pickup.svg"
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="size-10 shrink-0"
+                  />
+                }
                 title={t.pickup}
                 subtitle={`Ligue ${restaurant.phone.display}`}
                 href={`tel:${restaurant.phone.tel}`}
@@ -118,17 +138,21 @@ export function Takeaway() {
             </li>
           </ul>
         </div>
-        <div
-          role="img"
-          aria-label={t.illustrationAlt}
-          className="relative aspect-[720/560] w-full md:max-w-150 lg:max-w-none"
-        >
-          {scene.map((part) => (
-            <span key={part.src} className="absolute" style={{ inset: part.inset }}>
-              <Image src={`/images/home/takeaway/${part.src}.svg`} alt="" fill sizes="720px" />
-            </span>
-          ))}
-        </div>
+        <DeliveryLoop label={t.illustrationAlt}>
+          <Part src="house" />
+          <Part src="ground" />
+          <Part src="receiving-person" />
+          {/* Everything that rides: one group so it enters and leaves together. */}
+          <div className="rider-group absolute inset-0">
+            <div className="rider-bob absolute inset-0">
+              <Part src="scooter-wheels" />
+              <Part src="scooter" />
+              <Part src="rider" />
+              <Part src="rack-food-bag" className="rack-bag" />
+            </div>
+          </div>
+          <Part src="handover-food-bag" className="handover-bag" />
+        </DeliveryLoop>
       </div>
     </section>
   )

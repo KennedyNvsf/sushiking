@@ -71,9 +71,37 @@ To reveal another section: add `data-reveal` to it, then `RiseText` for a headin
 `reveal-unveil` for a photo, `reveal-fade` for a panel. Keep reveals `once` and only on
 `transform`, `opacity` and `clip-path`.
 
-Not here, on purpose (#18): the once-per-session ring-draw intro that hands the emblem to the
-header logo, the Feito na hora wipe, the booklet, the O salão walk and its handoff into Reservar,
-the Peça na mesa pinned steps, and the takeaway loop.
+## Scroll-driven motion (ticket #18, motion-spec §3–§4c, storyboards 40:489 and 57:569)
+
+| Section             | What scroll does                                                                                                                                          | Where                                                       | Without motion (reduced, no JS, server HTML)                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Hero                | Once per session: the emblem's ring draws, the emblem flies into the header logo (≤ 1.4 s, any scroll/key/tap skips)                                      | `hero-intro.tsx`                                            | Not shown                                                                |
+| Feito na hora       | Desktop: pins ~1.2 screens, the wipe moves Cru → Braseado and back, the rail fills. Phones: same wipe while the photo crosses the screen                  | `sections/feito-na-hora.tsx`                                | The drawn split; reduced motion shows raw and seared side by side        |
+| O cardápio          | Desktop: pins ~9 screens; the cover opens and each page turns in 3D (rotateY around the spine), the index follows and jumps, ← → turn pages               | `cardapio/booklet.tsx`, `sections/cardapio.tsx`             | Open spread, index as tabs, 200 ms crossfade                             |
+| O cardápio (< 1024) | Swipe carousel with scroll-snap, sticky chips follow the page                                                                                             | `cardapio/carousel.tsx`                                     | Same (no motion needed)                                                  |
+| O salão             | Desktop: GSAP pins O salão + Reservar ~4.2 screens: 156-frame canvas walk → panel grows to the wall → vector lockup → emblem flies into the Reservar ring | `src/features/salao/` (GSAP only here, ADR-007)             | Static section (frame 001); never downloaded on phones or with Save-Data |
+| Peça na mesa        | Desktop: pins ~3.5 screens, scroll advances 01–04, the phone swaps screens                                                                                | `sections/peca-na-mesa.tsx`, `illustrations/phone-mock.tsx` | Rows are buttons that switch the phone; 02 by default                    |
+| Takeaway            | 7 s CSS loop: scooter rides in, hands over the bag, rides off; paused off screen                                                                          | `takeaway/delivery-loop.*`                                  | The drawn handover frame                                                 |
+
+How it fits together:
+
+- **`Pinned`** (`motion/pinned.tsx`) is the Motion-based sticky track: `viewports` screens tall, it
+  hands its children the scroll progress (0 → 1). It only pins when `enabled`; sections pass
+  `useMedia(DESKTOP_MOTION)`, which is false on the server, so the prerendered HTML is always the
+  plain layout and the page stays static (`○ /`).
+- **Scrubbed, not timed.** Progress maps to positions with `segment()` and the spec's
+  `--ease-in-out` (`motion/ease.ts`), so scrolling back plays everything in reverse.
+- **O salão uses GSAP** (ScrollTrigger pin, scrub, `invalidateOnRefresh`); everything else uses
+  Motion and CSS. `SalaoSequenceLoader` imports it with `next/dynamic` only at ≥ 1024 px with motion
+  allowed, so phones never download GSAP or the 4.2 MB of frames. The sequence pins the wrapper
+  `#home-salao-reservar` so the emblem can land on Reservar's real ring
+  (`#home-reservar-ring`, re-measured on every refresh). While it runs, Reservar's reveal is held
+  (`data-reveal-hold`) and the sequence reveals it at 82 %.
+- Only `transform`, `opacity` and `clip-path` animate (plus the 2 px blur the spec asks for at the
+  wall). GSAP-animated elements must not carry Tailwind `translate-*` / `scale-*` classes: those
+  set the separate CSS `translate`/`scale` properties, which GSAP's `transform` does not replace.
+
+To tune a section: change its `viewports` (scroll length) or the progress ranges in its `Stage`.
 
 ## The "Hoje" line
 

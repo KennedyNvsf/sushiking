@@ -4,9 +4,10 @@ import { cn } from '@/lib/cn'
  * The gold section ring (Figma 35:430, public/ui/ring.svg) as inline SVG, so the Reservar reveal can
  * draw its stroke (motion-spec §3 row 6). pathLength 1 makes the dash maths size-independent.
  */
-export function RevealRing({ className }: { className?: string }) {
+export function RevealRing({ id, className }: { id?: string; className?: string }) {
   return (
     <svg
+      id={id}
       viewBox="0 0 28 28"
       fill="none"
       aria-hidden="true"

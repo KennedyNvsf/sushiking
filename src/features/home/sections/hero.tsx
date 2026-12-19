@@ -7,6 +7,7 @@ import { home } from '@/content/home'
 import { prices } from '@/content/prices'
 import { formatPrice } from '@/features/cardapio/menu'
 
+import { HeroIntro } from '../hero-intro'
 import { RiseText } from '../reveal/rise-text'
 import { TodayStatus } from '../today-status'
 
@@ -15,7 +16,7 @@ import { TodayStatus } from '../today-status'
  * blends into it (tone contract), so the band uses black rather than the ink token. The header sits
  * over it transparent (data-nav-hero). Load reveal (reveal.css): the photo fades up from black, the
  * headline rises word by word, the info rail comes last; the CTAs are usable from the first frame.
- * The once-per-session ring-draw intro that hands the emblem to the header logo is #18.
+ * Once per session, HeroIntro draws the emblem's ring and hands the emblem to the header logo.
  */
 const t = home.hero
 
@@ -123,6 +124,7 @@ export function Hero() {
           {t.caption}
         </p>
       </div>
+      <HeroIntro />
     </section>
   )
 }

@@ -1,140 +1,217 @@
-import Image from 'next/image'
-import Link from 'next/link'
+'use client'
 
-import { TextLink } from '@/components/ui/text-link'
+import {
+  AnimatePresence,
+  motion,
+  type MotionValue,
+  useMotionValueEvent,
+  useTransform,
+} from 'motion/react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+
 import { home } from '@/content/home'
-import { formatPrice } from '@/features/cardapio/menu'
 import { cn } from '@/lib/cn'
 
+import { activePageAt, Booklet, restProgress } from '../cardapio/booklet'
+import { CardapioCarousel } from '../cardapio/carousel'
+import { DishPage, PAGES, pageNumber, PhotoPage } from '../cardapio/pages'
+import { Pinned } from '../motion/pinned'
+import { DESKTOP_MOTION, useMedia } from '../motion/use-media'
+
 /**
- * O cardápio teaser · Figma 36:414 (desktop) / 41:608 (mobile). Static: the category index links
- * into /cardapio#<slug> (#7) and one booklet page shows example dishes. The pinned, page-turning
- * booklet is motion-spec §4 (#18). Below 1440 px only the dish page shows.
+ * O cardápio · Figma 36:414 (desktop) / 41:608 (mobile) · motion-spec §4 · storyboard 40:489.
+ * Desktop with motion: the section pins for ~9 viewports and scroll turns the booklet's pages; the
+ * index follows and jumps (← → too). Desktop without motion (server render, no JS, reduced motion):
+ * the open spread, the index works as tabs and pages crossfade (200 ms). Below 1024 px: carousel.
  */
 const t = home.cardapio
+const TRACK_ID = 'home-cardapio-track'
+const snappy = { type: 'spring', duration: 0.35, bounce: 0 } as const
 
-function DishPage({ className }: { className?: string }) {
+export function Cardapio() {
+  const desktop = useMedia(DESKTOP_MOTION)
   return (
-    <div className={cn('flex flex-col rounded-xs bg-surface px-9 pt-10 pb-7', className)}>
-      <p className="flex items-baseline gap-3 font-serif text-h3">
-        <span className="text-brand-gold-text">{t.page.number}</span>
-        <span className="text-fg">{t.page.name}</span>
-      </p>
-      <ul className="mt-5">
-        {t.page.dishes.map((dish) => (
-          <li
-            key={dish.name}
-            className="flex flex-col gap-0.5 border-t border-border-subtle py-2.75"
-          >
-            <span className="flex items-center justify-between gap-3">
-              <span className="text-fg text-body-m">{dish.name}</span>
-              {dish.extraCents === null ? (
-                <span className="text-caption text-fg-muted">{t.included}</span>
-              ) : (
-                <span className="flex items-center gap-1.5 rounded-xs border border-brand-gold px-2 py-0.75">
-                  <span className="text-overline text-brand-gold-text">{t.extra}</span>
-                  <span className="text-caption text-fg tabular-nums">
-                    + {formatPrice(dish.extraCents)}
-                  </span>
-                </span>
-              )}
-            </span>
-            <span className="text-caption text-fg-muted">{dish.note}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-auto flex justify-between pt-6 text-caption text-fg-muted">
-        <span className="text-overline">{t.page.footer}</span>
-        <span>{t.page.pageNumber}</span>
-      </p>
+    <section aria-labelledby="home-cardapio-title">
+      <Pinned
+        id={TRACK_ID}
+        enabled={desktop}
+        viewports={9}
+        stageClassName="px-6 py-22 md:px-12 lg:px-20 lg:py-24 wide:py-40"
+      >
+        {(progress) => <Stage progress={progress} scrubbed={desktop} />}
+      </Pinned>
+    </section>
+  )
+}
+
+function Stage({ progress, scrubbed }: { progress: MotionValue<number>; scrubbed: boolean }) {
+  const [active, setActive] = useState(0)
+  const announce = useRef<HTMLParagraphElement>(null)
+
+  useMotionValueEvent(progress, 'change', (value) => {
+    if (scrubbed) setActive(activePageAt(value))
+  })
+
+  useEffect(() => {
+    if (announce.current)
+      announce.current.textContent = `${pageNumber(active)} / ${pageNumber(PAGES.length - 1)} · ${PAGES[active]?.name ?? ''}`
+  }, [active])
+
+  const go = (index: number) => {
+    const target = Math.min(PAGES.length - 1, Math.max(0, index))
+    if (!scrubbed) {
+      setActive(target)
+      return
+    }
+    const track = document.getElementById(TRACK_ID)
+    if (!track) return
+    const rect = track.getBoundingClientRect()
+    const top =
+      window.scrollY + rect.top + restProgress(target) * (rect.height - window.innerHeight)
+    window.scrollTo({ top, behavior: 'smooth' })
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    const next = active + (event.key === 'ArrowRight' ? 1 : -1)
+    go(next)
+    const link =
+      event.currentTarget.querySelectorAll('a')[Math.min(PAGES.length - 1, Math.max(0, next))]
+    link?.focus()
+  }
+
+  const fill = useTransform(progress, (value) => (scrubbed ? value : (active + 1) / PAGES.length))
+
+  return (
+    <div className="mx-auto flex w-full max-w-320 flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 wide:grid-cols-[440fr_784fr] wide:gap-24">
+      <div className="flex flex-col gap-7">
+        <p className="text-overline text-brand-gold-text">{t.overline}</p>
+        <h2 id="home-cardapio-title" className="font-serif text-mobile-h1 text-fg lg:text-h1">
+          {t.title}
+        </h2>
+        <p className="max-w-105 text-fg-muted text-body-m lg:text-body-l">
+          <span className="lg:hidden">{t.leadMobile}</span>
+          <span className="hidden lg:inline">{t.leadDesktop}</span>
+        </p>
+        <nav aria-label={t.indexLabel} className="hidden lg:block" onKeyDown={onKeyDown}>
+          <ul className="grid grid-cols-2 gap-x-8">
+            {PAGES.map((page, index) => {
+              const isActive = index === active
+              return (
+                <li key={page.slug}>
+                  <a
+                    href={`/cardapio#${page.slug}`}
+                    aria-controls="home-cardapio-booklet"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      go(index)
+                    }}
+                    className={cn(
+                      'relative flex min-h-11 items-center gap-3 border-t border-border-subtle py-3 transition-colors duration-(--dur-fast) ease-out hover:text-fg',
+                      isActive ? 'text-fg' : 'text-fg-muted',
+                    )}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="home-cardapio-indicator"
+                        transition={snappy}
+                        aria-hidden="true"
+                        className="h-0.5 w-4 shrink-0 bg-brand-gold"
+                      />
+                    )}
+                    <span className={cn('text-caption', isActive && 'text-brand-gold-text')}>
+                      {pageNumber(index)}
+                    </span>
+                    <span className="text-label">{page.name}</span>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+        <div aria-hidden="true" className="hidden items-center gap-4 lg:flex">
+          <span className="text-label text-fg tabular-nums">
+            {pageNumber(active)} / {pageNumber(PAGES.length - 1)}
+          </span>
+          <span className="relative h-0.5 w-40 bg-border-subtle">
+            <motion.span
+              className="absolute inset-0 origin-left bg-brand-gold"
+              style={{ scaleX: fill }}
+            />
+          </span>
+          {scrubbed && <span className="text-caption text-fg-muted">{t.progressHint}</span>}
+        </div>
+        <p ref={announce} aria-live="polite" className="sr-only" />
+      </div>
+
+      <CardapioCarousel />
+
+      <div id="home-cardapio-booklet" className="hidden min-w-0 lg:block">
+        <Scaled>{scrubbed ? <Booklet progress={progress} /> : <Spread active={active} />}</Scaled>
+        <p className="mt-2 text-caption text-fg-muted lg:pl-[50%]">{t.disclaimer}</p>
+      </div>
     </div>
   )
 }
 
-export function Cardapio() {
+/** The open spread for the unpinned desktop: photo and dish page of the active category, crossfading. */
+function Spread({ active }: { active: number }) {
+  const page = PAGES[active]
+  if (!page) return null
   return (
-    <section
-      aria-labelledby="home-cardapio-title"
-      className="px-6 py-22 md:px-12 lg:px-20 lg:py-24 wide:py-40"
+    <div className="relative h-155 w-196">
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={page.slug}
+          className="absolute inset-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
+          <div className="absolute top-5 left-0 h-145 w-98 overflow-hidden rounded-xs shadow-booklet">
+            <PhotoPage page={page} eager={active === 0} />
+          </div>
+          <div className="absolute top-5 left-98 h-145 w-98 overflow-hidden rounded-xs shadow-booklet">
+            <DishPage page={page} index={active} />
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/**
+ * The booklet is a fixed 784 × 620 composition (Figma 36:450). Narrower columns (1024–1439 px) get
+ * the same booklet scaled down to fit, rather than a reflowed one.
+ */
+function Scaled({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  // Null until measured: the server HTML clips the box so the 784 px booklet never overflows a
+  // narrower column before hydration.
+  const [scale, setScale] = useState<number | null>(null)
+  useEffect(() => {
+    const element = box.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setScale(Math.min(1, entry.contentRect.width / 784))
+    })
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
+  return (
+    <div
+      ref={box}
+      className={cn('w-full', scale === null && 'overflow-x-clip')}
+      style={{ height: 620 * (scale ?? 1) }}
     >
-      <div className="mx-auto flex max-w-320 flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 wide:grid-cols-[440fr_784fr] wide:gap-24">
-        <div className="flex flex-col gap-7">
-          <p className="text-overline text-brand-gold-text">{t.overline}</p>
-          <h2 id="home-cardapio-title" className="font-serif text-mobile-h1 text-fg lg:text-h1">
-            {t.title}
-          </h2>
-          <p className="max-w-105 text-fg-muted text-body-m lg:text-body-l">{t.leadDesktop}</p>
-          <nav aria-label={t.overline}>
-            <ul className="grid grid-cols-2 gap-x-8">
-              {t.categories.map((category, index) => {
-                const active = category.slug === t.activeSlug
-                return (
-                  <li key={category.slug}>
-                    <Link
-                      href={`/cardapio#${category.slug}`}
-                      className={cn(
-                        'flex min-h-11 items-center gap-3 border-t border-border-subtle py-3 transition-opacity duration-(--dur-fast) ease-out hover:opacity-70',
-                        active ? 'text-fg' : 'text-fg-muted',
-                      )}
-                    >
-                      {active && <span aria-hidden="true" className="h-0.5 w-4 bg-brand-gold" />}
-                      <span className={cn('text-caption', active && 'text-brand-gold-text')}>
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="text-label">{category.name}</span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-          <TextLink href={t.link.href} className="self-start">
-            {t.link.label}
-          </TextLink>
-        </div>
-
-        {/* Below 1440 px: the dish page on its own. */}
-        <div className="flex w-full flex-col gap-2 md:max-w-98 lg:justify-self-center wide:hidden">
-          <DishPage className="border border-border-subtle" />
-          <p className="text-caption text-fg-muted">{t.disclaimer}</p>
-        </div>
-
-        {/* 1440 px: the open booklet (Figma 36:450). */}
-        <div className="relative hidden h-155 w-196 wide:-mr-10 wide:block">
-          {[101, 100, 99].map((left, index) => (
-            <div
-              key={left}
-              aria-hidden="true"
-              className={cn(
-                'absolute h-145 w-98 rounded-xs border border-border-subtle bg-surface',
-                index === 0
-                  ? 'top-6.5 left-101'
-                  : index === 1
-                    ? 'top-6 left-100'
-                    : 'top-5.5 left-99',
-              )}
-            />
-          ))}
-          <figure className="absolute top-5 left-0 h-145 w-98 overflow-hidden rounded-xs shadow-booklet">
-            <Image
-              src="/images/home/cardapio-uramaki-aburi.jpg"
-              alt={t.photoAlt}
-              fill
-              sizes="392px"
-              className="object-cover"
-            />
-            <figcaption className="absolute inset-x-0 bottom-0 h-14 bg-linear-to-b from-transparent to-black/55 px-5 pt-6 text-caption text-paper-0">
-              {t.photoCaption}
-            </figcaption>
-          </figure>
-          <DishPage className="absolute top-5 left-98 h-145 w-98 shadow-booklet" />
-          <div
-            aria-hidden="true"
-            className="absolute top-5 left-1/2 h-145 w-7 -translate-x-1/2 bg-linear-to-r from-transparent via-black/15 to-transparent"
-          />
-          <p className="absolute top-152 left-98 text-caption text-fg-muted">{t.disclaimer}</p>
-        </div>
+      <div className="origin-top-left" style={{ transform: `scale(${scale ?? 1})`, width: 784 }}>
+        {children}
       </div>
-    </section>
+    </div>
   )
 }
