@@ -1,0 +1,47 @@
+name: Supabase keep-alive
+
+# Supabase Free pauses a project after about 7 days without activity (tech-debt #1). One public
+# read a day keeps the demo project awake until it moves to Pro for production. Read-only: the
+# publishable key can only read what RLS lets anonymous visitors read (the menu).
+on:
+  schedule:
+    # 06:17 UTC daily (off the hour: GitHub delays jobs queued at :00).
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: supabase-keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Read the public menu
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Check configuration
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Set the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets."
+            exit 1
+          fi
+
+      - name: Read one menu category
+        run: |
+          # --fail-with-body: any non-2xx answer (a paused project returns 5xx or times out) fails
+          # the run, so GitHub emails the repository owner. Retries cover a transient blip.
+          body=$(curl --silent --show-error --fail-with-body \
+            --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/menu_categories?select=slug&limit=1")
+          echo "Response: $body"
+          # An empty list means the project answered but the seed is gone: worth a look too.
+          if [ "$body" = "[]" ]; then
+            echo "::error::Supabase answered, but menu_categories is empty."
+            exit 1
+          fi
