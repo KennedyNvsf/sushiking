@@ -10,7 +10,8 @@ import { stagger } from '@/components/reveal/stagger'
 
 /**
  * Preços · Figma 35:427 (desktop) / 24:172 (mobile). Tablets use the desktop split (lead, 20 Dec):
- * photo left, copy and the two cards stacked on the right. Reveal (lead, 19 Dec): the photo fades
+ * photo left in the wider column, filling the height of the copy and the two compact cards stacked
+ * on the right, so both sides balance. Reveal (lead, 19 Dec): the photo fades
  * in and the right column slides in from the right, staggered.
  */
 const t = home.precos
@@ -22,13 +23,13 @@ export function Precos() {
       aria-labelledby="home-precos-title"
       className="px-6 pt-22 pb-6 md:px-12 md:py-22 lg:px-20 lg:py-24 wide:py-36"
     >
-      <div className="mx-auto flex max-w-320 flex-col gap-7 md:grid md:grid-cols-2 md:items-center md:gap-10 lg:grid-cols-[560fr_624fr] lg:gap-12 wide:gap-24">
-        <div className="reveal-fade-in relative order-3 aspect-[7/8] w-full md:order-none">
+      <div className="mx-auto flex max-w-320 flex-col gap-7 md:grid md:grid-cols-[11fr_9fr] md:items-stretch md:gap-8 lg:grid-cols-[560fr_624fr] lg:items-center lg:gap-12 wide:gap-24">
+        <div className="reveal-fade-in relative order-3 aspect-[7/8] w-full md:order-none md:aspect-auto md:h-full md:min-h-120 lg:aspect-[7/8] lg:h-auto lg:min-h-0">
           <Image
             src="/images/home/precos-mesa-cerejeira.jpg"
             alt={t.photoAlt}
             fill
-            sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
+            sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, (min-width: 768px) 55vw, 100vw"
             className="object-cover"
           />
         </div>
