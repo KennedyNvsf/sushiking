@@ -16,11 +16,13 @@ import { SLOT_COLUMNS, type Slot, toSlot } from './slots'
  */
 const REFETCH_DEBOUNCE_MS = 250
 
-export function useLiveSlots(initial: Slot[]): { slots: Slot[]; live: boolean } {
+export function useLiveSlots(initial: Slot[], enabled = true): { slots: Slot[]; live: boolean } {
   const [slots, setSlots] = useState(initial)
   const [live, setLive] = useState(false)
 
   useEffect(() => {
+    // Off in the /dev/reservar showcase, where sample slots must not be replaced by the real day.
+    if (!enabled) return
     const supabase = createClient()
     let timer: ReturnType<typeof setTimeout> | undefined
     let cancelled = false
@@ -63,7 +65,7 @@ export function useLiveSlots(initial: Slot[]): { slots: Slot[]; live: boolean } 
       document.removeEventListener('visibilitychange', onVisible)
       void supabase.removeChannel(channel)
     }
-  }, [])
+  }, [enabled])
 
-  return { slots, live }
+  return { slots, live: live || !enabled }
 }
