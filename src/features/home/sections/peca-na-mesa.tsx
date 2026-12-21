@@ -9,6 +9,9 @@ import { cn } from '@/lib/cn'
 import { PhoneMock } from '../illustrations/phone-mock'
 
 /**
+ * Not rendered: QR ordering is a later scope (#59). Kept to restore with it (re-add <PecaNaMesa />
+ * to src/app/(site)/page.tsx).
+ *
  * Peça na mesa · Figma 37:443 (desktop) / 41:666 (mobile). While the section is in view, the four
  * steps play on a loop (lead, 19 Dec: a loop, not scroll-driven): the active row turns ink and the
  * phone swaps screens (crossfade + 8 px rise, 240 ms). The rows are buttons; tapping one jumps the

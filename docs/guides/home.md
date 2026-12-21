@@ -15,17 +15,17 @@ public/images/home/                  photos and the Takeaway illustration (see i
 
 ## Sections
 
-| Section       | Figma           | Notes                                                                                                                                                                                 |
-| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero          | 35:402 / 24:150 | Black band (photo shot on black), header transparent over it (`data-nav-hero`). Rail: lunch and dinner prices from `content/prices.ts`; "Hoje" from the clock. Ring-draw intro is #18 |
-| Preços        | 35:427 / 24:172 | `PriceCard` ×2; prices appear at once (Figma: "no reveal delay")                                                                                                                      |
-| Feito na hora | 35:455 / 41:598 | Static split at `--split` (56 % / 50 %); #18 scrubs the same variable                                                                                                                 |
-| O cardápio    | 36:414 / 41:608 | Index links to `/cardapio#<slug>`; one booklet page of example dishes (`example()`); open booklet only at 1440                                                                        |
-| O salão       | 70:2            | From 1024 px; no mobile version (decisions log 11 Dec); static still, the walk is #18 (GSAP, ADR-007)                                                                                 |
-| Reservar      | 37:418 / 24:203 | Booking rules + "Reservar mesa"; the live picker replaces the panel in #10                                                                                                            |
-| Peça na mesa  | 37:443 / 41:666 | Steps (02 active as drawn); `PhoneMock` scene on desktop, phone alone below 1440 (82 % on phones)                                                                                     |
-| Takeaway      | 37:522 / 24:266 | Illustration composed from its 8 Figma parts at their insets; delivery rows link once URLs exist                                                                                      |
-| Horário       | 37:535 / 24:279 | Divider rows, directions (Google Maps) and phone links; map panel pending, entrance photo on phones                                                                                   |
+| Section                                               | Figma           | Notes                                                                                                                                                                                 |
+| ----------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero                                                  | 35:402 / 24:150 | Black band (photo shot on black), header transparent over it (`data-nav-hero`). Rail: lunch and dinner prices from `content/prices.ts`; "Hoje" from the clock. Ring-draw intro is #18 |
+| Preços                                                | 35:427 / 24:172 | `PriceCard` ×2; prices appear at once (Figma: "no reveal delay")                                                                                                                      |
+| Feito na hora                                         | 35:455 / 41:598 | Static split at `--split` (56 % / 50 %); #18 scrubs the same variable                                                                                                                 |
+| O cardápio                                            | 36:414 / 41:608 | Index links to `/cardapio#<slug>`; one booklet page of example dishes (`example()`); open booklet only at 1440                                                                        |
+| O salão                                               | 70:2            | From 1024 px; no mobile version (decisions log 11 Dec); static still, the walk is #18 (GSAP, ADR-007)                                                                                 |
+| Reservar                                              | 37:418 / 24:203 | Booking rules + "Reservar mesa"; the live picker replaces the panel in #10                                                                                                            |
+| Peça na mesa (off the page since #59, QR scope later) | 37:443 / 41:666 | Steps (02 active as drawn); `PhoneMock` scene on desktop, phone alone below 1440 (82 % on phones)                                                                                     |
+| Takeaway                                              | 37:522 / 24:266 | Illustration composed from its 8 Figma parts at their insets; delivery rows link once URLs exist                                                                                      |
+| Horário                                               | 37:535 / 24:279 | Divider rows, directions (Google Maps) and phone links; map panel pending, entrance photo on phones                                                                                   |
 
 ## How the responsive layout works
 

@@ -5,7 +5,6 @@ import { Cardapio } from '@/features/home/sections/cardapio'
 import { FeitoNaHora } from '@/features/home/sections/feito-na-hora'
 import { Hero } from '@/features/home/sections/hero'
 import { Horario } from '@/features/home/sections/horario'
-import { PecaNaMesa } from '@/features/home/sections/peca-na-mesa'
 import { Precos } from '@/features/home/sections/precos'
 import { Reservar } from '@/features/home/sections/reservar'
 import { Salao } from '@/features/home/sections/salao'
@@ -14,7 +13,11 @@ import { Takeaway } from '@/features/home/sections/takeaway'
 
 export const metadata: Metadata = { title: home.meta.title }
 
-/** Home · Figma 35:401 (desktop) / 24:149 (mobile). Section order from handoff §6. */
+/**
+ * Home · Figma 35:401 (desktop) / 24:149 (mobile). Section order from handoff §6.
+ * "Peça na mesa" (QR ordering) is off the page until the QR scope ships (lead, 21 Dec, #59): its
+ * section, illustration and copy stay in the repo, and tag archive/peca-na-mesa shows it in place.
+ */
 export default function HomePage() {
   return (
     <>
@@ -26,7 +29,6 @@ export default function HomePage() {
       <Salao />
       <SalaoSequenceLoader />
       <Reservar />
-      <PecaNaMesa />
       <Takeaway />
       <Horario />
     </>
