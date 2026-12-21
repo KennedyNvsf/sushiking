@@ -8,24 +8,30 @@ If anything here conflicts with a later instruction from the lead, ask before ac
 
 ## Project
 
-- **Client:** Sushi King, rodízio restaurant, Vila Nova de Famalicão. **Product:** website with
-  live same-day reservations, QR table ordering and a staff app (Cozinha, Sala, Reservas).
+- **Client:** Sushi King, rodízio restaurant, Vila Nova de Famalicão. **Product (this phase):**
+  website with live same-day reservations and a staff app (Reservas, Mensagens) for Gerente and
+  Sala. **Scope change (lead, 21 Dec):** QR table ordering, the kitchen panel (Cozinha), the
+  Sala floor view and the koi pond are a separate, later scope (milestone "QR ordering (future
+  scope)", #12–#15). Their designs, ADRs and specs stay as reference; nothing below commits them
+  to this launch.
 - **Portal:** Design stage completed, Development started (12 Dec). Feature tickets are
   client-visible in the portal; infra, database and backend tickets are team-only.
-- **Primary actions:** a visitor books a table on /reservar; a guest scans the table QR and
-  sends a round to the kitchen (ADR-001, ADR-003).
+- **Primary action:** a visitor books a table on /reservar. (Later scope: a guest scans the table
+  QR and sends a round to the kitchen, ADR-001, ADR-003.)
 - **Client demo:** Monday 11 January 2027. **Launch:** Sunday 31 January 2027 (moved from 20 Jan by the lead, 18 Dec).
   Week 1 starts Monday 14 December 2026. Reduced work 21 Dec – 1 Jan, no production deploys
   in that window. Every date change is a `|DOCS|` ticket that updates these lines.
 - **Milestones:** M1 Foundation (18 Dec) · M2 Website (8 Jan) · M3 Reservations (6 Jan) ·
-  M4 QR ordering and kitchen (9 Jan) · M5 Demo (11 Jan) · M6 Launch (31 Jan).
-- **Tickets:** the 20 issues in `docs/design/github-issues.md` are approved (Kennedy, 12 Dec).
-  Create them from that file, but in milestones M1–M6, not the single "Development · Demo"
-  milestone: M1 = 1, 2, 3 · M2 = 4, 5, 6, 7, 11 · M3 = 8, 9, 10 · M4 = 12–16 · M5 = 19, 20 ·
-  M6 = 17, 18. Added tickets (brief §25) are proposed per milestone and need approval.
-- **Demo scope:** handoff tickets 1–16, 19, 20 + staff roles, Mensagens view, A4 QR sheet.
-  Ticket 17 (Sala + Reservas), 18 (motion pass, O salão GSAP) and Gerente-only actions are
-  launch work (M6).
+  M5 Demo (11 Jan) · M6 Launch (31 Jan). M1–M3 are done. M4 (QR ordering and kitchen) is empty;
+  its tickets moved to "QR ordering (future scope)".
+- **Tickets (approved 21 Dec):** M5 Demo = #49 scope docs, #50 staff profiles and role claim,
+  #16 staff login and shell, #51 staff booking actions, #17 Staff Reservas, #52 Staff Mensagens,
+  #19 end-to-end journey, #20 accessibility and performance · M6 Launch = #53 production,
+  domain and DNS, #54 legal pages, #55 client content swap, #56 pre-launch hardening, #57 SEO.
+  New tickets are proposed per milestone and need approval.
+- **Demo scope:** the website (Home, Preços, Cardápio, Reservar, Contactos), live bookings with
+  the cancel link and no-shows, and the staff app: login, Reservas (Chegou / Não veio / Desfazer,
+  phone bookings) and Gerente's Mensagens. Roles this phase: `gerente`, `sala`.
 - **Platforms:** one responsive web app. Breakpoints from Figma: 390, 768, 1024, 1440.
 - **Language:** Portuguese only. Strings in one file per route (`src/content/`) so English
   can follow.
@@ -122,10 +128,11 @@ before writing code.
   separate them.
 - **ADR-002 Supabase.** Postgres + Auth + Realtime + pg_cron; rule-bearing writes go through
   security-definer functions in one transaction.
-- **ADR-003 Anonymous guests.** Per-table random `qr_token` (≥ 128 bits, rotatable by
-  Gerente) maps to a table session; Server Actions validate token, session and items.
-- **ADR-004 Shared staff logins.** `cozinha`, `sala`, `gerente`; role as a JWT claim via a
-  custom access token hook; enforced by RLS, never only in the UI.
+- **ADR-003 Anonymous guests (QR scope, later).** Per-table random `qr_token` (≥ 128 bits,
+  rotatable by Gerente) maps to a table session; Server Actions validate token, session and items.
+- **ADR-004 Shared staff logins.** `sala`, `gerente` this phase (`cozinha` comes with the QR
+  scope); role as a `staff_role` JWT claim via a custom access token hook; enforced by RLS,
+  never only in the UI.
 - **ADR-005 Hosting.** NortBrand Vercel Pro team; Supabase Free until production.
 - **ADR-006 Payments: none online.** Guests pay at the till.
 - **ADR-007 GSAP scope.** Only the desktop O salão sequence, lazy-loaded at ≥ 1024 px.
@@ -139,15 +146,16 @@ before writing code.
 
 - Static: Home, /precos, /contactos (form posts to a Server Action). /cardapio static with
   revalidation from menu data.
-- Dynamic: /reservar (live availability), /mesa/[token], /staff/*.
+- Dynamic: /reservar (live availability), /reservar/gerir (manage link), /staff/*. (Later:
+  /mesa/[token].)
 - Check the build output: a page that becomes dynamic unexpectedly is a bug.
 
 ## Repository layout
 
 ```
 src/app/(site)/          public website routes
-src/app/mesa/[token]/    guest QR ordering
-src/app/staff/           sala, cozinha, reservas, mensagens (auth required)
+src/app/mesa/[token]/    guest QR ordering (later scope; not created yet)
+src/app/staff/           reservas, mensagens (auth required); cozinha and sala floor later
 src/features/            reservar, cardapio, qr, staff, contactos — components, actions, schemas
 src/components/ui/       shadcn primitives styled with tokens
 src/content/             Portuguese strings, one file per route
@@ -175,24 +183,24 @@ docs/                    technical-architecture-brief.md, design/, adr/, guides/
   same day only, max 4 online, 15 bookable + 5 walk-in tables, 30-min arrival slots,
   Livre / Quase cheio / Esgotado thresholds, no-show at +15 min. Public `slot_availability`
   is the only reservation data anonymous users can read or subscribe to.
-- One open session per table (partial unique index). `price_cents_at_order` on round items.
-- Drinks appear in "A minha mesa" and go to the till, **not** to the kitchen.
+- QR scope (later): one open session per table (partial unique index), `price_cents_at_order`
+  on round items, drinks in "A minha mesa" go to the till, **not** to the kitchen.
 - RLS on every table. Guests never query tables directly: Server Actions + security-definer
-  functions. Rate limits on round submits, booking attempts and the contact form.
+  functions. Rate limits on booking attempts and the contact form (and round submits, later).
 - Store `timestamptz` (UTC); business timezone Europe/Lisbon for "today", slots, no-shows.
 - All schema changes go in migrations. Seed data is development/demo only.
 
 ## Key flows
 
 - **Book:** Hoje + Almoço/Jantar + party 1–4 + 30-min arrival slot → Dados (nome,
-  telemóvel, email optional, notas, consent) → Zod → `create_reservation` RPC (advisory lock
-  per slot, race safe) → Confirmado on screen with booking code and cancel link (manage
+  telemóvel, email optional, notas, consent) → Zod → `create_reservation` RPC (rate limits,
+  advisory lock per restaurant day, race safe) → Confirmado on screen with booking code and cancel link (manage
   token; there is no SMS or email to carry it). Slot filled while typing → inline error with
   the 2 nearest free slots. Public site reads only `slot_availability` (no personal data).
-- **Order:** QR token → open/join session → round → `send_round` (validates items,
+- **Order (QR scope, later):** QR token → open/join session → round → `send_round` (validates items,
   availability, rate limit) → Realtime to kitchen → status back to the guest.
   No connection → "Sem ligação" (`128:402`).
-- **Kitchen:** Realtime rounds + sound → Começar / Servido / Desfazer.
+- **Kitchen (QR scope, later):** Realtime rounds + sound → Começar / Servido / Desfazer.
 - **Contact ("Grupos e eventos"):** assunto, nome, telemóvel, data, pessoas, email
   (optional), mensagem + consent → Zod + honeypot + rate limit → `contact_messages` →
   Gerente's Mensagens. Deleted after 30 days.
@@ -231,7 +239,6 @@ Free tiers are logged here and in `docs/tech-debt.md` with a review date.
 
 - Single restaurant, single tenant. Europe/Lisbon; store UTC, display Lisbon time.
 - No email, SMS or payments in demo or launch.
-- Demo QR codes printed on A4 against the stable Vercel alias; real cards after the domain.
 - NortBrand maintains the product after launch (terms open).
 
 ## Commands (keep accurate as scripts are added)

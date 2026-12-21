@@ -328,3 +328,25 @@ Design docs snapshot (12 Dec) in the repo at `docs/design/`. The 20 issues in `d
 | `CLAUDE.md` | Produced from the template, 12 Dec 2026 |
 
 **Ready for Development: brief approved by the lead on 12 December 2026.**
+
+---
+
+## Addendum · 21 December 2026: scope change
+
+The client is going ahead with **the website and live same-day reservations**; **QR table
+ordering is a separate, later scope** (lead, 21 Dec). Everything above about QR ordering, the
+guest phone app, the koi pond, the Cozinha panel and the Sala floor view stays as the design and
+architecture for that later scope, not as launch commitments.
+
+| Topic | This phase (demo 11 Jan, launch 31 Jan) | Later scope |
+| --- | --- | --- |
+| Website | Home, Preços, Cardápio, Reservar, Contactos, legal pages | — |
+| Bookings | Online same-day booking, cancel link, no-shows, rate limits | — |
+| Staff app | Login, Reservas (Chegou / Não veio / Desfazer, phone bookings), Mensagens | Cozinha panel, Sala floor view |
+| Roles (ADR-004) | `gerente`, `sala` | `cozinha` |
+| Guests at the table (ADR-003) | — | QR token, table sessions, rounds |
+| Data | menu, tables, reservations, availability, contact messages, rate limits, staff profiles | table sessions, rounds, round items, QR tokens |
+
+Availability counts bookings only; adding live table occupancy waits for table sessions (QR
+scope, tech-debt #45). Tickets: M5 Demo and M6 Launch hold the work of this phase (CLAUDE.md,
+Project); #12–#15 sit in the milestone "QR ordering (future scope)".

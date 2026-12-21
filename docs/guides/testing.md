@@ -51,7 +51,7 @@ export const routes = [
 ```
 
 That route now runs every check at all four breakpoints in every project. Dynamic routes
-(`/mesa/[token]`) need seeded data; add them when the seed exists, with a demo token.
+(`/mesa/[token]`, QR scope, later) need seeded data; add them when that scope starts, with a demo token.
 
 ### Adding a check
 
