@@ -34,7 +34,7 @@ export const precos = {
     rows: [
       { label: 'Rondas', value: 'Sem limite' },
       { label: 'Tempo à mesa', value: 'Sem limite' },
-      { label: 'Como pedir', value: 'Pelo telemóvel, na mesa' },
+      { label: 'Como pedir', value: 'À mesa, ronda a ronda' },
       { label: 'Bebidas', value: 'À parte' },
       { label: 'Pratos extra', value: 'À parte, assinalados no cardápio' },
       { label: 'Crianças', value: `5 a 9 anos · ${formatPrice(prices.childCents)}` },
