@@ -89,7 +89,7 @@ static; a route that should be static and isn't is a bug.
 
 ```
 src/app/(site)/        website routes          src/features/<feature>/   components, actions, schemas
-src/app/mesa/[token]/  guest QR ordering       src/components/ui/        shadcn primitives (from #2)
+src/app/mesa/[token]/  QR ordering (later)      src/components/ui/        shadcn primitives (from #2)
 src/app/staff/         staff app               src/content/              Portuguese strings per route
 src/lib/               env, supabase clients   supabase/                 migrations, seed, tests
 ```
