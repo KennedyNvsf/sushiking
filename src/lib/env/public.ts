@@ -1,4 +1,4 @@
-import { parsePublicEnv, type PublicEnv } from './schema'
+import { parsePublicEnv, type PublicEnv } from './public-schema'
 
 let cached: PublicEnv | undefined
 

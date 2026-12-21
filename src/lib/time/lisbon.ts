@@ -20,3 +20,16 @@ const clock = new Intl.DateTimeFormat('pt-PT', {
 export function lisbonTime(at: Date | string): string {
   return clock.format(typeof at === 'string' ? new Date(at) : at)
 }
+
+const part = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('pt-PT', { timeZone: RESTAURANT_TIME_ZONE, ...options })
+const weekday = part({ weekday: 'long' })
+const dayOfMonth = part({ day: 'numeric' })
+// Formatted on its own: combined with a weekday, pt-PT writes the month as a number.
+const monthShort = part({ month: 'short' })
+
+/** "sábado 20 dez": the day as the booking screens write it (Figma 97:299). */
+export function lisbonDayLabel(at: Date | string): string {
+  const date = typeof at === 'string' ? new Date(at) : at
+  return `${weekday.format(date)} ${dayOfMonth.format(date)} ${monthShort.format(date).replace('.', '')}`
+}

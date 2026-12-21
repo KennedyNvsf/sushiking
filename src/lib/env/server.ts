@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { parseServerEnv, type ServerEnv } from './schema'
+import { parseServerEnv, type ServerEnv } from './server-schema'
 
 let cached: ServerEnv | undefined
 

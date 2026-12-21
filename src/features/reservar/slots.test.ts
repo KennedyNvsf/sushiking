@@ -110,3 +110,12 @@ describe('bookingSchema', () => {
     expect(bookingSchema.safeParse({ ...valid, notes: 'a'.repeat(301) }).success).toBe(false)
   })
 })
+
+describe('lisbonDayLabel', () => {
+  it('writes the Lisbon day as "sábado 20 dez"', async () => {
+    const { lisbonDayLabel } = await import('@/lib/time/lisbon')
+    expect(lisbonDayLabel('2026-12-19T23:30:00Z')).toBe('sábado 19 dez')
+    // 23:30 UTC on 30 June is already 1 July in Lisbon (summer time).
+    expect(lisbonDayLabel('2027-06-30T23:30:00Z')).toBe('quinta-feira 1 jul')
+  })
+})
