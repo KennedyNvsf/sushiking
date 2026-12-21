@@ -24,7 +24,8 @@
     "db:stop": "supabase stop",
     "db:test": "supabase test db",
     "prepare": "husky",
-    "check:release": "node scripts/check-release.ts"
+    "check:release": "node scripts/check-release.ts",
+    "staff:create": "node --env-file-if-exists=.env.local scripts/create-staff-user.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.22",

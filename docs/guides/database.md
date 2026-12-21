@@ -174,3 +174,23 @@ Migration `20261221120000_booking_actions.sql`, tests `040_booking_actions.test.
 - `private.refresh_slot_availability` now updates only changed rows (one statement: delete
   rows that are no longer slots, upsert the rest where values differ), and
   `slot_availability` is in the `supabase_realtime` publication.
+
+## Staff accounts and the role claim (ticket #50)
+
+Migration `20261222120000_staff_profiles.sql`, tests `050_staff_profiles.test.sql`.
+
+- **Roles this phase:** `sala` (bookings) and `gerente` (bookings and contact messages), enum
+  `public.staff_role`. `cozinha` comes with the QR scope.
+- **`staff_profiles (user_id → auth.users, role, display_name)`**: one row per shared login.
+  A signed-in staff member reads only their own; nobody changes roles through the API.
+- **`public.custom_access_token_hook(event)`**: Supabase Auth calls it before issuing each access
+  token and sets `claims.staff_role` from the profile, or removes it when there is none (so a
+  token never carries a role the database doesn't hold). Only `supabase_auth_admin` can call it.
+  Every staff RLS policy reads the claim through `private.staff_role()`.
+- **Config** (`supabase/config.jsonc`): the hook enabled, public sign-up off (accounts are
+  created by NortBrand), passwords of 12+ characters. The hosted projects need the same three
+  settings in their Auth configuration (done in #53, with approval).
+- **Creating a login:** `STAFF_PASSWORD=… pnpm staff:create --email sala@… --role sala --name Sala`
+  (uses `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from `.env.local`; the
+  password comes from the environment, never the command line or the repo). Running it against
+  a hosted project creates a real account: lead's approval first.
