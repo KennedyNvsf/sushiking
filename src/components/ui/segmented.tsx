@@ -27,6 +27,8 @@ type SegmentedProps<Value extends string> = {
   value: Value
   onValueChange: (value: Value) => void
   className?: string
+  /** No moving indicator (the staff app has no motion, CLAUDE.md). */
+  still?: boolean
 }
 
 export function Segmented<Value extends string>({
@@ -35,6 +37,7 @@ export function Segmented<Value extends string>({
   value,
   onValueChange,
   className,
+  still = false,
 }: SegmentedProps<Value>) {
   const indicatorId = useId()
 
@@ -63,7 +66,10 @@ export function Segmented<Value extends string>({
               selected ? 'text-fg-inverse' : 'text-fg',
             )}
           >
-            {selected && (
+            {selected && still && (
+              <span className="absolute inset-0 rounded-xs bg-inverse" aria-hidden="true" />
+            )}
+            {selected && !still && (
               <motion.span
                 layoutId={indicatorId}
                 transition={spring.snappy}

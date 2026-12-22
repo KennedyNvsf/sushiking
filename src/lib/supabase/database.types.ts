@@ -225,6 +225,11 @@ isOneToOne: false
 "staff_mark_no_show":
 { Args: { "p_reservation_id": string }; Returns: Database["public"]['Enums']["reservation_status"]
                            },
+"staff_slots":
+{ Args: { "p_party": number }; Returns: {
+              "arrival_at": string,"service": Database["public"]['Enums']["service"],"status": Database["public"]['Enums']["slot_status"],"tables_left": number
+            }[]
+                           },
 "staff_undo":
 { Args: { "p_reservation_id": string }; Returns: Database["public"]['Enums']["reservation_status"]
                            },
