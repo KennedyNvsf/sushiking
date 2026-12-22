@@ -206,25 +206,21 @@ export function ReservasScreen({
                     : status === 'nao_veio'
                       ? t.released(releasedAt(booking))
                       : null)
+                // Figma fades these rows to 60 %, which fails WCAG AA contrast: muted ink instead.
+                const ink = isInactive(booking) ? 'text-fg-muted' : 'text-fg'
                 return (
-                  <tr
-                    key={booking.id}
-                    className={cn(
-                      'border-b border-border-subtle',
-                      isInactive(booking) && 'opacity-60',
-                    )}
-                  >
-                    <td className="py-3.5 pr-4 align-middle text-fg tabular-nums text-h4">
+                  <tr key={booking.id} className="border-b border-border-subtle">
+                    <td className={cn('py-3.5 pr-4 align-middle tabular-nums text-h4', ink)}>
                       {time}
                     </td>
                     <td className="py-3.5 pr-4 align-middle">
-                      <p className="text-label text-fg">{booking.name}</p>
+                      <p className={cn('text-label', ink)}>{booking.name}</p>
                       <p className="text-caption text-fg-muted">
                         {t.party(booking.partySize)}
                         {booking.tableLabel && ` · ${t.table(booking.tableLabel)}`}
                       </p>
                     </td>
-                    <td className="py-3.5 pr-4 align-middle text-fg text-body-s">
+                    <td className={cn('py-3.5 pr-4 align-middle text-body-s', ink)}>
                       {t.sources[booking.source]}
                     </td>
                     <td className="py-3.5 pr-4 align-middle">
@@ -233,7 +229,7 @@ export function ReservasScreen({
                     <td
                       className={cn(
                         'py-3.5 pr-4 align-middle text-body-s',
-                        note ? 'text-fg' : 'text-fg-muted',
+                        note ? ink : 'text-fg-muted',
                       )}
                     >
                       {note ?? '—'}
