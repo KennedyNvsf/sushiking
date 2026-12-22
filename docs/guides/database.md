@@ -194,3 +194,25 @@ Migration `20261222120000_staff_profiles.sql`, tests `050_staff_profiles.test.sq
   (uses `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from `.env.local`; the
   password comes from the environment, never the command line or the repo). Running it against
   a hosted project creates a real account: lead's approval first.
+
+## Staff booking actions (ticket #51)
+
+Migration `20261223120000_staff_booking_actions.sql`, tests `060_staff_booking_actions.test.sql`.
+Functions for the staff app's Reservas (#17), callable by signed-in users only; each checks the
+`staff_role` claim inside (`private.require_staff`, `42501` when not allowed), following the
+brief's matrix:
+
+| Function                                                          | Change                                               | Who           |
+| ----------------------------------------------------------------- | ---------------------------------------------------- | ------------- |
+| `staff_mark_arrived(id)`                                          | confirmed → seated ("Chegou")                        | Sala, Gerente |
+| `staff_undo(id)`                                                  | seated → confirmed; no-show → confirmed ("Desfazer") | Sala, Gerente |
+| `staff_mark_no_show(id)`                                          | confirmed → no-show, only after its time             | Gerente       |
+| `staff_cancel(id)`                                                | confirmed → cancelled                                | Gerente       |
+| `staff_create_phone_booking(arrival, party, name, phone, notes?)` | a new booking, source phone                          | Sala, Gerente |
+
+- Only today's bookings (`P0404` otherwise); a change from the wrong status is `22023`.
+- Undoing a no-show takes a table again: it takes the same day lock as bookings and refuses with
+  `P0409` when that table has been given to someone else meanwhile, so it never overbooks.
+- Phone bookings follow the website's rules (today, a real slot, a table left, the day lock) but
+  allow any party size and need no consent checkbox. Same-day only, as decided for this phase.
+- Each private core takes the clock (`p_now`), like `book_table`, so the tests are deterministic.
