@@ -102,3 +102,38 @@ src/app/dev/staff-reservas/page.tsx                showcase with sample bookings
   `actionsFor` (Gerente, confirmed) and the RPC map in `actions.ts`, with a confirmation.
 - **Other days**: needs a date picker, a day parameter on `staff_slots` and `book_table`, and the
   list query by day. The brief keeps this phase to the same day.
+
+## Mensagens (ticket #52)
+
+Gerente's contact messages ("Grupos e eventos" form). Not drawn in Figma (tech-debt #2): built
+from the Reservas page and the Divider row pattern.
+
+```
+src/app/staff/(app)/mensagens/page.tsx            Gerente only (404 otherwise); ?vista=arquivadas
+src/features/staff/mensagens/queries.ts           getMessages(view), countMessages()
+src/features/staff/mensagens/actions.ts           setArchived: update archived_at, then refresh()
+src/features/staff/mensagens/mensagens-view.tsx   head, the two views as links, the list
+src/features/staff/mensagens/message-list.tsx     one article per message (server component)
+src/features/staff/mensagens/archive-button.tsx   Arquivar / Repor (the only client code)
+src/app/dev/staff-mensagens/page.tsx              showcase with sample messages (404 in production)
+```
+
+### Runtime flow
+
+1. **The page** checks the role (Gerente, else 404), reads the view from the URL and loads that
+   view's messages (newest first) and both counts. RLS (migration `contact_messages`) returns
+   rows to Gerente only, so even a wrong role check would show nothing.
+2. **Each message** shows the subject tag, name, when it arrived, phone (`tel:`), email
+   (`mailto:`), event date, party size, the message, and the day it will be deleted (30 days
+   after arrival, ADR-008).
+3. **Arquivar / Repor** calls `setArchived`, which updates only `archived_at` (the only column
+   Gerente may update). An update RLS hides changes no rows instead of failing, so the action
+   checks a row came back. `refresh()` re-renders the page, so the message moves view and the
+   counts change.
+
+### Decisions
+
+- **The view lives in the URL** (`?vista=arquivadas`), so a reload or a shared link keeps it.
+- **Server-rendered list**: no live updates. Messages arrive a few times a week; a reload or
+  switching views shows new ones. Live updates would need `contact_messages` in Realtime.
+- **No delete button**: messages are deleted automatically after 30 days.
