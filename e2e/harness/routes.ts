@@ -17,6 +17,8 @@ export const routes = [
   { path: '/reservar', name: 'Reservar' },
   // Reservar with sample slots and Confirmado (#10): every state at any hour. 404 in production.
   { path: '/dev/reservar', name: 'Reservar (amostra)' },
+  // Staff login (#16); the signed-in pages need a staff account and are covered by #19.
+  { path: '/staff/entrar', name: 'Equipa · Entrar' },
   // Component showcase (#2): every base component and state, light and dark band.
   // 404 in production, so run the harness against local builds or previews.
   { path: '/dev/ui', name: 'Componentes base' },
