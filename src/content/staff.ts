@@ -25,8 +25,32 @@ export const staff = {
   },
   roles: { gerente: 'Gerente', sala: 'Sala' },
   signOut: 'Sair',
-  soon: {
-    mensagens: 'As mensagens de grupos e eventos aparecem aqui.',
+  /** Mensagens (#52): not drawn in Figma (tech-debt #53); built from existing components. */
+  mensagens: {
+    title: 'Mensagens',
+    lead: (open: number) =>
+      `${open} ${open === 1 ? 'mensagem por tratar' : 'mensagens por tratar'} · apagadas automaticamente 30 dias depois de chegarem.`,
+    views: { label: 'Mensagens', open: 'Por tratar', archived: 'Arquivadas' },
+    count: (label: string, n: number) => `${label} (${n})`,
+    subjects: { grupo: 'Grupo', evento: 'Evento', outro: 'Outro' },
+    received: (day: string, time: string) => `Recebida ${day}, ${time}`,
+    deletes: (day: string) => `Apagada a ${day}`,
+    fields: { phone: 'Telemóvel', email: 'Email', date: 'Data', people: 'Pessoas' },
+    people: (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`,
+    none: '—',
+    archive: 'Arquivar',
+    unarchive: 'Repor',
+    actionLabel: (action: string, name: string) => `${action}: mensagem de ${name}`,
+    archived: 'Mensagem arquivada.',
+    restored: 'Mensagem reposta em “Por tratar”.',
+    empty: { open: 'Não há mensagens por tratar.', archived: 'Não há mensagens arquivadas.' },
+    sample: 'Amostra: nada foi guardado.',
+    errors: {
+      not_found: 'Esta mensagem já não existe (foi apagada ou alterada).',
+      failed: 'Não foi possível guardar. Tente outra vez.',
+      retry: 'Tentar',
+      load: 'Não foi possível carregar as mensagens.',
+    },
   },
   /** Reservas (#17) · Figma 137:343 (laptop), 137:720 (tablet). */
   reservas: {

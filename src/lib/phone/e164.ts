@@ -15,3 +15,9 @@ export function toE164(raw: string): string | null {
   if (digits.startsWith('351') && !/^351[239]\d{8}$/.test(digits)) return null
   return `+${digits}`
 }
+
+/** "+351 912 345 678" for Portuguese numbers; other numbers as stored (E.164). */
+export function formatPhone(e164: string): string {
+  const pt = /^\+351(\d{3})(\d{3})(\d{3})$/.exec(e164)
+  return pt ? `+351 ${pt[1]} ${pt[2]} ${pt[3]}` : e164
+}
