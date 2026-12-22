@@ -50,3 +50,55 @@ settings have the token hook on and sign-up off (tech-debt #52).
   `src/content/staff.ts`, a page under `src/app/staff/(app)/`, and its own role check.
 - **Another role** (Cozinha with the QR scope): the enum and hook in a migration, then
   `STAFF_ROLES` and `SECTIONS`.
+
+## Reservas (ticket #17)
+
+Figma 137:343 (laptop) and 137:720 (tablet). Today's bookings for one service, the row actions
+and the phone-booking form.
+
+```
+src/app/staff/(app)/reservas/page.tsx              loads today's bookings and the bookable tables
+src/features/staff/reservas/bookings.ts            the rules: status shown, actions per role, service, summary (unit-tested)
+src/features/staff/reservas/queries.ts / rows.ts   server reads; row mapping shared with the live hook
+src/features/staff/reservas/use-live-bookings.ts   Realtime on reservations, refetch on change
+src/features/staff/reservas/actions.ts             setBookingStatus, createPhoneBooking (Server Actions → #51 functions)
+src/features/staff/reservas/reservas-screen.tsx    the list, the service toggle, the side panel / dialog
+src/features/staff/reservas/phone-booking-form.tsx the phone form (staff_slots for any party size)
+src/features/staff/reservas/booking-status.tsx     the Booking status tag (136:22)
+src/app/dev/staff-reservas/page.tsx                showcase with sample bookings (404 in production)
+```
+
+### Runtime flow
+
+1. **The page** (dynamic, inside Suspense) reads the session, today's bookings (as the staff
+   member, so RLS applies) and the number of bookable tables, then renders the client screen.
+2. **The list** keeps the server's rows and subscribes to Realtime changes on `reservations`.
+   Realtime applies the table's RLS to each subscriber, so only Sala and Gerente receive rows. On
+   any change it refetches the day (debounced 200 ms), and again when the tab comes back.
+3. **What a row shows** comes from `bookings.ts`: Confirmada, A chegar (30 min before), Atrasada
+   (after the time), Sentada, Não veio, Cancelada; the notes column falls back to "Atrasada N min"
+   or "Libertada às HH:MM". Not-active rows are faded.
+4. **Actions**: Chegou on a confirmed booking; Não veio only for Gerente and only after the time;
+   Desfazer on Sentada and Não veio. A click calls `setBookingStatus`, which calls the #51
+   function as the signed-in member; the database checks the role, the status and (for undoing a
+   no-show) that the table is still free. The list refreshes at once; the statement trigger
+   refreshes public availability in the same transaction, so the website sees it within a second.
+5. **Phone bookings**: the form loads `staff_slots(party)` (any size up to 20, the biggest table),
+   refetching whenever the bookings change, and saves with `createPhoneBooking`. From 1280 px it
+   is a side panel; below, "+ Telefone" opens it in a dialog. Same day only this phase.
+
+### Decisions
+
+- **No motion** (CLAUDE.md): the service toggle and slot picker take `still`.
+- **A real `<table>`** styled as divider rows: the data is tabular, and headers give screen
+  readers the column for each cell. It scrolls sideways inside its box on narrow screens.
+- **Refetch, don't patch**: a day has a few dozen bookings; refetching keeps the list exactly as
+  the database has it after any mix of events.
+- **Service split at 17:00 Lisbon**: lunch arrivals end at 14:00 and dinner starts at 19:00.
+
+### How to extend
+
+- **A cancel button for Gerente**: `staff_cancel` exists; add `'cancel'` to `StaffAction`,
+  `actionsFor` (Gerente, confirmed) and the RPC map in `actions.ts`, with a confirmation.
+- **Other days**: needs a date picker, a day parameter on `staff_slots` and `book_table`, and the
+  list query by day. The brief keeps this phase to the same day.

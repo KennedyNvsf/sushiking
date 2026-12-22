@@ -16,7 +16,7 @@ type TextLinkProps = Omit<ComponentProps<'a'>, 'href' | 'children'> & {
   outbound?: boolean
 }
 
-const textLinkClass =
+export const textLinkClass =
   'inline-flex items-center gap-2 border-b border-fg pb-1 text-label text-fg transition-opacity duration-(--dur-fast) ease-out hover:opacity-70'
 
 export function TextLink({ href, children, outbound = false, className, ...rest }: TextLinkProps) {

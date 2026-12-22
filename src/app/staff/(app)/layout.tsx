@@ -45,7 +45,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle bg-surface px-6 py-4 lg:px-8">
         <StaffTabs sections={SECTIONS[session.role]} />
         <div className="flex items-center gap-4">
@@ -54,6 +54,6 @@ async function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
-    </>
+    </div>
   )
 }

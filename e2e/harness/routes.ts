@@ -19,6 +19,8 @@ export const routes = [
   { path: '/dev/reservar', name: 'Reservar (amostra)' },
   // Staff login (#16); the signed-in pages need a staff account and are covered by #19.
   { path: '/staff/entrar', name: 'Equipa · Entrar' },
+  // Staff Reservas with sample bookings (#17); the signed-in page needs a staff account.
+  { path: '/dev/staff-reservas', name: 'Equipa · Reservas (amostra)' },
   // Component showcase (#2): every base component and state, light and dark band.
   // 404 in production, so run the harness against local builds or previews.
   { path: '/dev/ui', name: 'Componentes base' },

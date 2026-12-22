@@ -32,22 +32,28 @@ export function SlotPicker({
   value,
   onChange,
   name = 'arrival',
+  still = false,
+  compact = false,
 }: {
   slots: Slot[]
   value: string | null
   onChange: (arrivalAt: string) => void
   name?: string
+  /** No entrance stagger (the staff app has no motion, CLAUDE.md). */
+  still?: boolean
+  /** 110 px slots, three to a row (the staff phone panel, Figma 137:677). */
+  compact?: boolean
 }) {
   const reduced = useReducedMotion() ?? false
   // Motion plays `initial` only when a slot mounts, so the stagger runs on the first render (and
   // for a new list after a service change), never on live updates to slots already shown.
-  const stagger = !reduced
+  const stagger = !reduced && !still
 
   return (
     <div
       role="radiogroup"
       aria-label={t.timeLabel}
-      className="grid grid-cols-3 gap-2.5 md:flex md:flex-wrap"
+      className={cn('grid grid-cols-3 gap-2.5', compact ? 'gap-2' : 'md:flex md:flex-wrap')}
     >
       {slots.map((slot, i) => {
         const selected = slot.arrivalAt === value
@@ -66,6 +72,7 @@ export function SlotPicker({
                 : 'border-border-subtle bg-surface text-fg',
               full ? 'cursor-not-allowed' : 'cursor-pointer',
               !full && !selected && 'hover:border-fg',
+              compact ? 'md:w-auto' : '',
             )}
           >
             <input
@@ -94,7 +101,7 @@ export function SlotPicker({
               />
               <span
                 className={cn(
-                  'text-caption transition-colors duration-(--dur-fast)',
+                  'text-caption whitespace-nowrap transition-colors duration-(--dur-fast)',
                   selected ? 'text-fg-inverse' : word[slot.status],
                 )}
               >
