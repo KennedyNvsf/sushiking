@@ -161,6 +161,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"staff_profiles": {
+                  Row: {
+                    "created_at": string,"display_name": string,"role": Database["public"]['Enums']["staff_role"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name": string,"role": Database["public"]['Enums']["staff_role"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"role"?: Database["public"]['Enums']["staff_role"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"tables": {
                   Row: {
                     "created_at": string,"id": string,"is_bookable": boolean,"label": string,"position": number,"seats": number,"updated_at": string
@@ -189,6 +203,9 @@ isOneToOne: false
               "code": string,"manage_token": string,"reservation_id": string
             }[]
                            },
+"custom_access_token_hook":
+{ Args: { "event": Json }; Returns: Json
+                           },
 "reservation_by_token":
 { Args: { "p_token": string }; Returns: {
               "arrival_at": string,"cancellable": boolean,"code": string,"first_name": string,"party_size": number,"status": Database["public"]['Enums']["reservation_status"]
@@ -199,7 +216,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "contact_subject": "grupo"|"evento"|"outro","menu_item_type": "incluido"|"extra"|"bebida","reservation_source": "web"|"staff"|"phone","reservation_status": "confirmed"|"seated"|"completed"|"cancelled"|"no_show","service": "almoco"|"jantar","slot_status": "livre"|"quase_cheio"|"esgotado"
+            "contact_subject": "grupo"|"evento"|"outro","menu_item_type": "incluido"|"extra"|"bebida","reservation_source": "web"|"staff"|"phone","reservation_status": "confirmed"|"seated"|"completed"|"cancelled"|"no_show","service": "almoco"|"jantar","slot_status": "livre"|"quase_cheio"|"esgotado","staff_role": "sala"|"gerente"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -319,7 +336,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "contact_subject": ["grupo", "evento", "outro"],"menu_item_type": ["incluido", "extra", "bebida"],"reservation_source": ["web", "staff", "phone"],"reservation_status": ["confirmed", "seated", "completed", "cancelled", "no_show"],"service": ["almoco", "jantar"],"slot_status": ["livre", "quase_cheio", "esgotado"]
+            "contact_subject": ["grupo", "evento", "outro"],"menu_item_type": ["incluido", "extra", "bebida"],"reservation_source": ["web", "staff", "phone"],"reservation_status": ["confirmed", "seated", "completed", "cancelled", "no_show"],"service": ["almoco", "jantar"],"slot_status": ["livre", "quase_cheio", "esgotado"],"staff_role": ["sala", "gerente"]
           }
         }
 } as const
