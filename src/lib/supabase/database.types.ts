@@ -211,6 +211,23 @@ isOneToOne: false
               "arrival_at": string,"cancellable": boolean,"code": string,"first_name": string,"party_size": number,"status": Database["public"]['Enums']["reservation_status"]
             }[]
                            },
+"staff_cancel":
+{ Args: { "p_reservation_id": string }; Returns: Database["public"]['Enums']["reservation_status"]
+                           },
+"staff_create_phone_booking":
+{ Args: { "p_arrival": string,"p_name": string,"p_notes"?: string,"p_party": number,"p_phone": string }; Returns: {
+              "code": string,"reservation_id": string
+            }[]
+                           },
+"staff_mark_arrived":
+{ Args: { "p_reservation_id": string }; Returns: Database["public"]['Enums']["reservation_status"]
+                           },
+"staff_mark_no_show":
+{ Args: { "p_reservation_id": string }; Returns: Database["public"]['Enums']["reservation_status"]
+                           },
+"staff_undo":
+{ Args: { "p_reservation_id": string }; Returns: Database["public"]['Enums']["reservation_status"]
+                           },
 "submit_contact_message":
 { Args: { "p_client_key": string,"p_consent": boolean,"p_email"?: string,"p_event_date"?: string,"p_message": string,"p_name": string,"p_party_size"?: number,"p_phone": string,"p_subject": Database["public"]['Enums']["contact_subject"] }; Returns: string
                            }
