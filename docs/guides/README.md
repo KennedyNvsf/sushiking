@@ -19,3 +19,4 @@ Walkthroughs written with each pull request, by topic (not by ticket). Every gui
 | [cardapio.md](cardapio.md)                   | The Cardápio page: paging by scroll or click, the hash, dark categories and header, the dish view      |
 | [contactos.md](contactos.md)                 | The Contactos page: details, the Grupos e eventos form, the Server Action, rate limit and honeypot     |
 | [reservar.md](reservar.md)                   | Booking: the Server Actions, live availability over Realtime, the cancel link, no-shows, rate limits   |
+| [staff.md](staff.md)                         | The staff app: session refresh (proxy), login, roles and sections, creating logins                     |
