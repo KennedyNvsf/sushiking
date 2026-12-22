@@ -23,7 +23,10 @@ test('the login form: labelled fields, and one message for wrong credentials', a
   await page.getByLabel('Email').fill('ninguem@exemplo.pt')
   await page.getByLabel('Palavra-passe').fill('palavra-errada-123')
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await expect(page.getByRole('alert')).toContainText(/incorretos|Não foi possível entrar/)
+  // Next.js keeps its own (empty) role="alert" route announcer: match the form's message by text.
+  await expect(
+    page.getByText(/Email ou palavra-passe incorretos|Não foi possível entrar/),
+  ).toBeVisible()
   await expect(page).toHaveURL(/\/staff\/entrar/)
 })
 
