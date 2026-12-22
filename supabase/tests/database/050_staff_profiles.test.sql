@@ -29,8 +29,8 @@ insert into public.staff_profiles (user_id, role, display_name) values
 -- Called as the owner: the test runner may not switch to supabase_auth_admin. That role's right
 -- to call the hook is checked above, and its read policy on the profiles here.
 select isnt_empty(
-  $ select 1 from pg_policies where schemaname = 'public' and tablename = 'staff_profiles'
-       and 'supabase_auth_admin' = any (roles) and cmd = 'SELECT' $,
+  $$ select 1 from pg_policies where schemaname = 'public' and tablename = 'staff_profiles'
+       and 'supabase_auth_admin' = any (roles) and cmd = 'SELECT' $$,
   'Supabase Auth may read profiles for the hook');
 select is((public.custom_access_token_hook('{"user_id":"00000000-0000-4000-8000-0000000000a1","claims":{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}}'::jsonb) -> 'claims') ->> 'staff_role', 'gerente', 'a Gerente gets staff_role gerente');
 select is((public.custom_access_token_hook('{"user_id":"00000000-0000-4000-8000-0000000000a2","claims":{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}}'::jsonb) -> 'claims') ->> 'staff_role', 'sala', 'Sala gets staff_role sala');
