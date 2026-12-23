@@ -85,3 +85,36 @@ are recorded only on retry (CI) unless you pass `--trace on`.
 
 Locally before each milestone merge and whenever a PR changes pages or flows (CLAUDE.md). It is
 not part of the per-PR CI job.
+
+## The demo journey (ticket #19)
+
+One end-to-end run of the demo on a **local** Supabase stack, because it writes real rows
+(bookings, staff logins, a message) and must never touch the demo or production project.
+
+```
+pnpm db:start          # once: local Supabase in Docker (Auth, REST, Realtime, Postgres)
+pnpm test:journey      # builds the app against it on port 3200 and runs e2e/journey/
+pnpm db:stop           # when done
+```
+
+To start a lighter stack, leave out the services the journey doesn't use:
+`pnpm exec supabase start --exclude storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor`.
+
+What it covers (`e2e/journey/demo.journey.ts`, Chromium, serial):
+
+1. The app under test points at local Supabase (its CSP allows `127.0.0.1:54321`, never
+   `supabase.co`): a second guard after `local-supabase.ts` refuses any non-local URL.
+2. A guest books the first free time for 2 → availability drops by one table → the booking
+   appears **live** in Sala's open Reservas → Chegou → Sentada → Desfazer → the guest's cancel
+   link cancels it → availability is back and Sala sees Cancelada.
+3. Gerente marks a booking 5 minutes late as Não veio and undoes it.
+4. Sala sees no Não veio and no Mensagens (404).
+5. A contact message reaches Gerente's Mensagens and moves to Arquivadas.
+
+`e2e/journey/setup.ts` resets the local data every run: empties bookings, messages and rate
+limits; opens today all day (so a slot exists at any hour before 23:00 Lisbon; after that the
+booking test skips); seeds the late booking; and creates `gerente@journey.test` and
+`sala@journey.test` with a new random password, passed to the tests in memory only.
+
+The journey builds into `.next` like any build, with the local Supabase URL inlined: run
+`pnpm build` again before e2e against the normal setup.

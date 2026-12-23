@@ -22,8 +22,9 @@ export const SENTRY_INGEST = 'https://*.ingest.de.sentry.io'
 export function buildCsp({ isDev, supabaseUrl, siteUrl }: CspInput): string {
   const connect = ["'self'", SENTRY_INGEST]
   if (supabaseUrl) {
-    const { origin, host } = new URL(supabaseUrl)
-    connect.push(origin, `wss://${host}`)
+    const { origin, host, protocol } = new URL(supabaseUrl)
+    // Realtime's socket: wss for the hosted project, ws for local Supabase over http (#19 journey).
+    connect.push(origin, `${protocol === 'http:' ? 'ws' : 'wss'}://${host}`)
   }
 
   const directives: Record<string, string[]> = {

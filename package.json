@@ -25,7 +25,8 @@
     "db:test": "supabase test db",
     "prepare": "husky",
     "check:release": "node scripts/check-release.ts",
-    "staff:create": "node --env-file-if-exists=.env.local scripts/create-staff-user.mjs"
+    "staff:create": "node --env-file-if-exists=.env.local scripts/create-staff-user.mjs",
+    "test:journey": "playwright test -c playwright.journey.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.22",
