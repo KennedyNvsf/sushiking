@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  // CLAUDE.md (Images): AVIF first, WebP for browsers without it (the default is WebP only).
+  images: { formats: ['image/avif', 'image/webp'] },
   turbopack: {
     rules: {
       '*.css': {

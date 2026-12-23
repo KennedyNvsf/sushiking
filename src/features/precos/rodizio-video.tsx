@@ -14,6 +14,8 @@ import { cn } from '@/lib/cn'
  */
 const t = precos.video
 const SRC = '/images/precos/precos-rodizio.mp4'
+// Phones show it about 340 px wide: a 540 × 960 encode is 2.1 MB instead of 3.5 MB (#20).
+const SRC_PHONE = '/images/precos/precos-rodizio-540.mp4'
 const POSTER = '/images/precos/precos-rodizio-poster.jpg'
 
 function prefersStill() {
@@ -71,7 +73,12 @@ export function RodizioVideo({ className }: { className?: string }) {
         playsInline
         preload={still ? 'none' : 'metadata'}
       >
-        {!still && <source src={SRC} type="video/mp4" />}
+        {!still && (
+          <>
+            <source src={SRC_PHONE} type="video/mp4" media="(max-width: 767px)" />
+            <source src={SRC} type="video/mp4" />
+          </>
+        )}
       </video>
       <figcaption className="absolute bottom-6 left-5 text-overline text-paper-0">
         {t.label}
