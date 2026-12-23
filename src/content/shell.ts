@@ -62,8 +62,7 @@ export const shell = {
       {
         title: 'Legal',
         links: [
-          // Privacy page is launch scope (M6).
-          { label: 'Privacidade', href: null },
+          { label: 'Privacidade', href: '/privacidade' },
           {
             label: 'Livro de reclamações',
             href: 'https://www.livroreclamacoes.pt/',

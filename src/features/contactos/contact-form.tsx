@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
+import { PrivacyLink } from '@/components/site/privacy-link'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { notify } from '@/components/ui/toast'
@@ -235,6 +236,7 @@ export function ContactForm() {
               />
               {t.consent}
             </label>
+            <PrivacyLink className="ml-8" />
             {errors.consent && (
               <p
                 id="contact-consent-error"

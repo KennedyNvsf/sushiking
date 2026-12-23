@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
+import { PrivacyLink } from '@/components/site/privacy-link'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { notify } from '@/components/ui/toast'
@@ -160,6 +161,7 @@ export function DetailsForm({
           />
           {t.consent}
         </label>
+        <PrivacyLink className="ml-8" />
         {errors.consent && (
           <p
             id="reserva-consent-error"
