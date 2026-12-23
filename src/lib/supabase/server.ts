@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createServerClient } from '@supabase/ssr'
+import { io } from 'next/cache'
 import { cookies } from 'next/headers'
 
 import { getPublicEnv } from '@/lib/env/public'
@@ -15,6 +16,10 @@ import type { Database } from './database.types'
 export async function createClient() {
   const env = getPublicEnv()
   const cookieStore = await cookies()
+  // auth-js reads the clock (Date.now) as soon as the client starts loading the session. Under
+  // Cache Components that must be marked request-time, or a signed-in staff page fails to render
+  // (found by the #19 journey). Resolves at once during a request and in Server Actions.
+  await io()
 
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
@@ -31,7 +36,7 @@ export async function createClient() {
             }
           } catch {
             // Called from a Server Component, where cookies are read-only. The session is
-            // refreshed in src/proxy.ts once staff auth exists (ticket #16).
+            // refreshed in src/proxy.ts (ticket #16).
           }
         },
       },

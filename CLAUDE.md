@@ -246,6 +246,7 @@ Free tiers are logged here and in `docs/tech-debt.md` with a review date.
 ```
 pnpm dev / typecheck / lint / format / format:check / test / test:e2e / build
 pnpm db:test          # pgTAP via supabase test db
+pnpm test:journey     # #19 demo journey on local Supabase (pnpm db:start, Docker)
 pnpm check:release    # strict pre-launch guard
 ```
 

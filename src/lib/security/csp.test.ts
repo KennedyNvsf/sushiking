@@ -33,6 +33,13 @@ describe('buildCsp', () => {
     )
   })
 
+  it('allows plain ws for local Supabase over http (the #19 journey)', () => {
+    const csp = buildCsp({ isDev: false, supabaseUrl: 'http://127.0.0.1:54321' })
+    expect(directive(csp, 'connect-src')).toBe(
+      `'self' ${SENTRY_INGEST} http://127.0.0.1:54321 ws://127.0.0.1:54321`,
+    )
+  })
+
   it('adds unsafe-eval only in development', () => {
     expect(directive(buildCsp({ isDev: true }), 'script-src')).toBe(
       "'self' 'unsafe-inline' 'unsafe-eval'",
